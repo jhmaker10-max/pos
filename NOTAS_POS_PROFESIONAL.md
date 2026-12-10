@@ -19,3 +19,10 @@ Esta versión mantiene las páginas originales, los colores 1–5, los carritos,
 5. Si empaquetas en Capacitor, reemplaza la carpeta `www` con los archivos de `pos/` y recompila. No basta con actualizar el ZIP en una APK antigua.
 
 **Límites:** los botones de Yape/Plin/Tarjeta registran el método declarado, **no confirman ni procesan un pago**. El valor de inventario usa precio de venta, no costo. Los movimientos manuales antiguos no se reconstruyen. La exportación CSV es un archivo compatible con Excel, no XLSX nativo. Esta versión necesita pruebas reales de Firebase, impresora y móviles antes de uso comercial.
+
+## Ajuste móvil de cobro y boleta
+- En celulares, la pantalla de pago y emisión se mantiene dentro de una sola vista, sin desplazamiento general.
+- El listado de productos dentro del resumen es el único panel con desplazamiento vertical.
+- Datos del cliente, métodos de pago, total/vuelto y acciones de boleta permanecen visibles.
+- Al seleccionar Yape o Plin, el panel QR obtiene más espacio y se oculta temporalmente la barra inferior para facilitar el escaneo.
+- La distribución de escritorio y la lógica existente de cobro, registro e impresión no se modifican.

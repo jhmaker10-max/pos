@@ -3,8 +3,10 @@
  'use strict';
  const codigo=x=>String(x??'').trim().replace(/\s+/g,'').toUpperCase();
  function catalogo(){
-  if(typeof productosVigentesFirebase!=='undefined' && Array.isArray(productosVigentesFirebase) && productosVigentesFirebase.length)return productosVigentesFirebase;
+  if(typeof productosConfirmadosPorServidor!=='undefined' && productosConfirmadosPorServidor &&
+     typeof productosVigentesFirebase!=='undefined' && Array.isArray(productosVigentesFirebase))return productosVigentesFirebase;
   if(Array.isArray(window.catalogoOfflineActual))return window.catalogoOfflineActual;
+  if(typeof productosVigentesFirebase!=='undefined' && Array.isArray(productosVigentesFirebase))return productosVigentesFirebase;
   try{const copia=JSON.parse(localStorage.getItem('detallesmaite_catalogo_confirmado_v1')||'null');return Array.isArray(copia?.productos)?copia.productos:[];}catch(_){return [];}
  }
  function producto(referencia){

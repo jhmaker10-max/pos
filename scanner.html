@@ -2,18 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Escáner de productos</title>
-<link rel="stylesheet" href="estilos.css?v=76">
+<link rel="stylesheet" href="estilos.css?v=77">
 <script src="tema.js?v=67" defer></script>
 <script src="https://unpkg.com/quagga/dist/quagga.min.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js" defer></script>
-<script src="firebase-cloud.js?v=70" defer></script>
+<script src="offline-catalog.js?v=2" defer></script>
+<script src="firebase-cloud.js?v=71" defer></script>
 <script src="seguridad-pos-v25.js?v=69" defer></script>
 <script src="stock-alertas.js?v=88" defer></script>
-<script src="app.js?v=50" defer></script>
+<script src="app.js?v=101" defer></script>
 <script src="scanner-multiple.js?v=105" defer></script>
 <style>
 .escaneo-contenido{width:100%;max-width:800px;margin:0 auto;padding:12px}
@@ -355,6 +356,341 @@ body:has(.escaneo-contenido) header h1 {
   .miniatura-escaneo {width: 48px;height: 48px;flex-basis: 48px;}
   .escaneo-fila {gap: 6px;}
 }
+
+
+/* Vista móvil compacta: cámara, ingreso manual y carrito en una sola pantalla. */
+@media (max-width: 760px) {
+  html:has(body.pos-scan-v22),
+  body.pos-scan-v22 {
+    height: 100%;
+    min-height: 100dvh !important;
+    max-height: 100dvh;
+    overflow: hidden !important;
+  }
+  body.pos-scan-v22 {
+    height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    padding: 0 0 calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+  body.pos-scan-v22 .scan-pro-header {
+    flex: 0 0 auto;
+    padding: 8px 12px !important;
+    min-height: 0;
+  }
+  body.pos-scan-v22 .scan-pro-header-inner {
+    min-height: 0;
+    gap: 8px;
+  }
+  body.pos-scan-v22 .scan-pro-eyebrow {
+    margin: 0 0 2px;
+    font-size: 8px;
+    letter-spacing: .12em;
+  }
+  body.pos-scan-v22 .scan-pro-header h1 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  body.pos-scan-v22 .scan-pro-header p,
+  body.pos-scan-v22 .scan-pro-header-back {
+    display: none !important;
+  }
+  body.pos-scan-v22 .escaneo-contenido {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100% !important;
+    max-width: none;
+    margin: 0 !important;
+    padding: 6px 8px 7px !important;
+    box-sizing: border-box;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(125px, clamp(130px, 22vh, 178px)) auto auto minmax(0, 1fr);
+    gap: 5px !important;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  body.pos-scan-v22 .escaneo-contenido > #estado {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    max-height: 32px;
+    overflow: hidden;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    border-radius: 8px;
+    border-left-width: 3px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  body.pos-scan-v22 .escaneo-contenido > #scanner {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none;
+    margin: 0 !important;
+    border-radius: 12px;
+  }
+  body.pos-scan-v22 #scanner::before {
+    top: 7px;
+    left: 8px;
+    padding: 3px 6px;
+    font-size: 8px;
+  }
+  body.pos-scan-v22 #scanner .mira {
+    inset: 25% 9%;
+    border-radius: 9px;
+  }
+  body.pos-scan-v22 .escaneo-contenido > .escaneo-ayuda,
+  body.pos-scan-v22 .scan-pro-manual > .escaneo-ayuda {
+    display: none !important;
+  }
+  body.pos-scan-v22 .escaneo-contenido > .scan-pro-manual {
+    grid-column: 1;
+    grid-row: 3;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  body.pos-scan-v22 .scan-pro-manual > label {
+    display: none;
+  }
+  body.pos-scan-v22 #formularioManual {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 6px !important;
+    width: 100%;
+    margin: 0 !important;
+  }
+  body.pos-scan-v22 #formularioManual #codigoManual {
+    flex: 1 1 auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 7px 10px !important;
+    border-radius: 8px;
+    font-size: 14px !important;
+  }
+  body.pos-scan-v22 #formularioManual #agregarManual {
+    flex: 0 0 auto;
+    width: auto !important;
+    min-width: 82px;
+    min-height: 38px !important;
+    height: 38px;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    border-radius: 8px;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+  body.pos-scan-v22 .escaneo-contenido > #resultado {
+    grid-column: 1;
+    grid-row: 4;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 7px !important;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--producto-datos-color);
+    font-size: 10px;
+    line-height: 1.2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  body.pos-scan-v22 .escaneo-contenido > #resultado:empty {
+    display: none;
+  }
+  body.pos-scan-v22 .escaneo-contenido > #seccionLista {
+    grid-column: 1;
+    grid-row: 5;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px #00000008;
+  }
+  body.pos-scan-v22 #seccionLista .scan-pro-section-head {
+    flex: 0 0 auto;
+    gap: 7px;
+    margin: 0 0 5px;
+  }
+  body.pos-scan-v22 #seccionLista .scan-pro-head-icon {
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  body.pos-scan-v22 #seccionLista .scan-pro-section-head h2 {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  body.pos-scan-v22 #seccionLista .scan-pro-section-head p {
+    display: none;
+  }
+  body.pos-scan-v22 #seccionLista #totalUnidades {
+    flex: 0 0 auto;
+    margin: 0 0 4px !important;
+    padding: 4px 7px !important;
+    border-radius: 6px;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  body.pos-scan-v22 #listaEscaneados {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    margin: 0;
+    padding: 0 2px 0 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.pos-scan-v22 #listaEscaneados li {
+    min-height: 0;
+    gap: 6px;
+    padding: 4px 1px;
+  }
+  body.pos-scan-v22 #listaEscaneados li > div:not(.miniatura-escaneo) {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  body.pos-scan-v22 #listaEscaneados li strong {
+    font-size: 11px;
+  }
+  body.pos-scan-v22 #listaEscaneados small {
+    font-size: 9px;
+    line-height: 1.15;
+  }
+  body.pos-scan-v22 #listaEscaneados .miniatura-escaneo {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 7px;
+  }
+  body.pos-scan-v22 .cantidad-controles {
+    gap: 4px;
+  }
+  body.pos-scan-v22 .cantidad-controles button {
+    width: 26px;
+    min-width: 26px;
+    min-height: 26px;
+    height: 26px;
+    padding: 2px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  body.pos-scan-v22 .escaneo-pie {
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+  body.pos-scan-v22 #totalEscaneo {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  body.pos-scan-v22 #vaciarEscaneo {
+    min-height: 29px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 9px;
+  }
+  body.pos-scan-v22 #pagarEscaneo {
+    flex: 0 0 auto;
+    min-height: 37px !important;
+    height: 37px;
+    margin: 6px 0 0 !important;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  body.pos-scan-v22 .escaneo-contenido > button[onclick*="inicio.html"] {
+    display: none !important;
+  }
+  body.pos-scan-v22 .pos-pro-bottom-nav {
+    flex: 0 0 auto;
+  }
+  body.pos-scan-v22 .escaneo-contenido:has(#seccionLista[hidden]) {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  body.pos-scan-v22 #seccionLista[hidden] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 650px) {
+  body.pos-scan-v22 .escaneo-contenido {
+    grid-template-rows: auto minmax(105px, 18vh) auto auto minmax(0, 1fr);
+    gap: 4px !important;
+  }
+  body.pos-scan-v22 .scan-pro-header {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+  body.pos-scan-v22 .escaneo-contenido > #seccionLista {
+    padding: 6px 8px !important;
+  }
+  body.pos-scan-v22 #seccionLista .scan-pro-section-head {
+    margin-bottom: 3px;
+  }
+  body.pos-scan-v22 #seccionLista #totalUnidades {
+    padding: 3px 6px !important;
+  }
+  body.pos-scan-v22 #pagarEscaneo {
+    min-height: 33px !important;
+    height: 33px;
+    margin-top: 4px !important;
+  }
+}
+
+
+
+/* Ajuste de desplazamiento del carrito en celulares: solo se mueve la lista. */
+@media (max-width: 760px) {
+  body.pos-scan-v22 .escaneo-contenido > #seccionLista {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body.pos-scan-v22 #seccionLista > #listaEscaneados {
+    display: block !important;
+    flex: 1 1 0px !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+  }
+
+  body.pos-scan-v22 #seccionLista > .escaneo-pie,
+  body.pos-scan-v22 #seccionLista > #pagarEscaneo {
+    flex: 0 0 auto !important;
+  }
+}
+
 </style>
 </head>
 <body class="pagina-escaner-pro pos-scan-v22">
@@ -379,6 +715,7 @@ body:has(.escaneo-contenido) header h1 {
 <label for="codigoManual">Ingresa el código</label>
 <form id="formularioManual" class="escaneo-fila"><input type="text" id="codigoManual" placeholder="Escribe o pega el código" autocomplete="off" inputmode="text" aria-label="Código de producto" required><button type="submit" id="agregarManual">➕ Añadir</button></form><p class="escaneo-ayuda">Puedes presionar Enter o pulsar Añadir. El producto debe estar registrado en Administración.</p>
 </section>
+<p id="resultado" role="status" aria-live="polite"></p>
 <section class="tarjeta" id="seccionLista">
 <div class="scan-pro-section-head scan-pro-cart-head"><span class="scan-pro-head-icon" aria-hidden="true">🛍️</span><div><h2>Carrito de compra</h2><p>Productos agregados desde el escáner</p></div></div>
 <p id="totalUnidades" class="escaneo-ayuda">0 unidades</p>

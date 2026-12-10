@@ -232,8 +232,19 @@ function leerCatalogoVerificado(){
 let productosVigentesFirebase = leerCatalogoVerificado();
 let catalogoVerificadoDisponible = productosVigentesFirebase !== null;
 function guardarCatalogoVerificado(productos){
- try {localStorage.setItem(CLAVE_CATALOGO_VERIFICADO,JSON.stringify({proyecto:firebaseConfig.projectId,productos}));}
- catch(e){console.warn("No se pudo guardar el catálogo para desconexión",e);}
+ // El catálogo completo (incluidas imágenes) se conserva en IndexedDB.
+ // Evita duplicarlo en localStorage, que tiene una cuota mucho menor.
+ if(typeof window.catalogoOfflineGuardar !== "function") return Promise.resolve(false);
+ return Promise.resolve(window.catalogoOfflineGuardar(productos)).then(guardado=>{
+  if(guardado){
+   try{
+    // Son copias antiguas/duplicadas; Firebase e IndexedDB ya conservan el catálogo.
+    localStorage.removeItem("productos");
+    localStorage.removeItem(CLAVE_CATALOGO_VERIFICADO);
+   }catch(e){console.warn("No se pudieron limpiar las copias antiguas del catálogo",e);}
+  }
+  return !!guardado;
+ }).catch(e=>{console.warn("No se pudo guardar el catálogo offline",e);return false;});
 }
 let huellaProductosFirebase = null;
 function cargarProductosDesdeFirebase(){
@@ -267,10 +278,10 @@ function cargarProductosDesdeFirebase(){
       huellaProductosFirebase = nuevosDatos;
       // Mantener compatibilidad con edición, búsqueda y pedidos existentes.
       // Nunca se toma el contenido local como origen de la lista visible.
+      // La lista vigente se conserva en memoria y la copia offline en IndexedDB.
+      // Esta clave antigua duplicaba el catálogo completo y agotaba la cuota del navegador.
+      try { localStorage.removeItem("productos"); } catch(e) {}
       guardarCatalogoVerificado(productos);
-      if(typeof window.catalogoOfflineGuardar === "function") window.catalogoOfflineGuardar(productos);
-      try { localStorage.setItem("productos",nuevosDatos); }
-      catch(e){console.warn("Almacenamiento local completo; se mantiene el catálogo en memoria",e);}
       if(typeof cargarProductos === "function") cargarProductos();
       if(typeof window.renderizarInventario === "function") window.renderizarInventario();
       if(typeof renderizarInicioCache === "function") renderizarInicioCache();

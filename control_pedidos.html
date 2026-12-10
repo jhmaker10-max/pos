@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ventas | POS</title>
-<link rel="stylesheet" href="estilos.css?v=76">
+<link rel="stylesheet" href="estilos.css?v=77">
 <script src="tema.js?v=67" defer></script>
 <script src="acceso-panel-moderno.js?v=57"></script>
 </head>
@@ -23,7 +23,7 @@
   <div class="ventas-barra"><a class="ventas-volver" href="inicio.html">← Volver al inicio</a><button type="button" id="actualizarVentas">↻ Actualizar</button></div>
   <section class="ventas-filtros" aria-label="Filtros de ventas">
     <label>Fecha de venta <input type="date" id="fechaVentas"></label>
-    <label>Buscar venta <input type="search" id="buscadorPedidos" placeholder="Número, cliente, DNI o producto"></label>
+    <label>Buscar venta <input type="search" id="buscadorPedidos" placeholder="N.º de nota de venta, cliente, DNI o producto"></label>
     <div class="ventas-filtro-acciones"><button type="button" id="ventasHoy">Hoy</button><button type="button" id="ventasAyer">Ayer</button><button type="button" id="ventasUltimos7">7 días</button><button type="button" id="ventasTodas">Todas</button></div>
   </section>
 <section class="ventas-resumen" aria-label="Resumen de ventas">
@@ -46,12 +46,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script src="firebase-cloud.js?v=70"></script>
+<script src="offline-catalog.js?v=2"></script>
+<script src="firebase-cloud.js?v=71"></script>
+<script src="numeracion-nota-venta.js?v=3"></script>
 <script src="seguridad-pos-v25.js?v=69"></script>
-<script src="boleta-supermercado.js?v=70"></script>
-<script src="ticket_canvas.js?v=70"></script>
-<script src="historial-ventas.js?v=57"></script>
-<script src="ventas-reportes-v24.js?v=55"></script>
+<script src="boleta-supermercado.js?v=81"></script>
+<script src="ticket_canvas.js?v=79"></script>
+<script src="historial-ventas.js?v=61"></script>
+<script src="ventas-reportes-v24.js?v=59"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');</script>
 <nav class="pos-pro-bottom-nav" aria-label="Navegación móvil">
   <a href="inicio.html">⌂<span>Inicio</span></a>

@@ -291,7 +291,7 @@ if(typeof sincronizarTiendaFirebase==="function"){
 
 
 function generarCodigo(){
- let productos=JSON.parse(localStorage.getItem("productos")||"[]");
+ let productos=catalogoProductosAdmin();
  let codigo="";
  const caracteres="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -355,7 +355,7 @@ if(productoEditando){ guardarEdicionProducto(); return; }
 const stockIngresado=leerStockFormulario();
 if(!stockIngresado.valido)return;
 
-let productos=JSON.parse(localStorage.getItem("productos")||"[]");
+let productos=catalogoProductosAdmin();
 
 let codigoIngresado=(document.getElementById("codigoProducto")?.value.trim() || "");
 let codigoFinal=codigoIngresado || generarCodigo();
@@ -381,8 +381,14 @@ try{
 
 if(typeof sincronizarProductoFirebase!=="function") throw new Error("Firebase no se ha inicializado");
 await sincronizarProductoFirebase(nuevo);
-productos.push(nuevo);
-localStorage.setItem("productos",JSON.stringify(productos));
+// Actualizar el catálogo de esta sesión sin duplicarlo en localStorage.
+const catalogoActual=catalogoProductosAdmin();
+const actualizados=catalogoActual.some(p=>String(p.id)===String(nuevo.id))
+ ? catalogoActual
+ : [...catalogoActual,nuevo];
+if(typeof productosVigentesFirebase!=="undefined") productosVigentesFirebase=actualizados;
+window.catalogoOfflineActual=actualizados;
+if(typeof window.catalogoOfflineGuardar==="function") window.catalogoOfflineGuardar(actualizados);
 
 alert("Producto creado "+nuevo.codigo);
 
@@ -398,6 +404,10 @@ alert("La imagen es demasiado grande");
 
 
 async function cargarAdmin(){
+
+// Mostrar primero la copia offline completa desde IndexedDB, si existe.
+if(window.catalogoOfflineListo) await window.catalogoOfflineListo;
+if(Array.isArray(window.catalogoOfflineActual)) cargarProductos();
 
 // Primero sincroniza desde Firebase para evitar sobrescribir datos con caché local
 if(typeof cargarTiendaDesdeFirebase==="function"){
@@ -445,9 +455,18 @@ function productosMasRecientesPrimero(lista){
 
 // La fuente visible del catálogo también es la fuente de edición y eliminación.
 function catalogoProductosAdmin(){
- if(typeof productosVigentesFirebase!=="undefined" && Array.isArray(productosVigentesFirebase)) return productosVigentesFirebase;
+ // La respuesta confirmada del servidor siempre tiene prioridad.
+ if(typeof productosConfirmadosPorServidor!=="undefined" && productosConfirmadosPorServidor &&
+    typeof productosVigentesFirebase!=="undefined" && Array.isArray(productosVigentesFirebase)) return productosVigentesFirebase;
+ // Antes de recibir Firebase, preferir la copia completa de IndexedDB (incluye imágenes).
  if(Array.isArray(window.catalogoOfflineActual)) return window.catalogoOfflineActual;
- try {return JSON.parse(localStorage.getItem("productos")||"[]");} catch(e){return [];}
+ if(typeof productosVigentesFirebase!=="undefined" && Array.isArray(productosVigentesFirebase)) return productosVigentesFirebase;
+ // Compatibilidad temporal con instalaciones antiguas que aún no tengan IndexedDB.
+ try {
+  const copia=JSON.parse(localStorage.getItem("detallesmaite_catalogo_confirmado_v1")||"null");
+  if(Array.isArray(copia?.productos)) return copia.productos;
+ }catch(e){}
+ return [];
 }
 function buscarProductoAdmin(id){
  return catalogoProductosAdmin().find(p=>String(p.id)===String(id));
@@ -559,7 +578,7 @@ function renderizarInicioCache(){
  let div=document.getElementById("productosInicio");
  if(!div)return;
 
- let productos=productosMasRecientesPrimero((typeof productosVigentesFirebase!=="undefined" && productosVigentesFirebase) || window.catalogoOfflineActual || []);
+ let productos=productosMasRecientesPrimero(catalogoProductosAdmin());
 
  div.innerHTML=productos.map(p=>`
    <div class="producto ${window.StockPOS?.claseTarjetaInicio?.(p)||""}">
@@ -629,7 +648,7 @@ function buscarInicio(){
 
 let texto=document.getElementById("buscadorInicio").value.toLowerCase();
 
-let productos=(typeof productosVigentesFirebase!=="undefined" && productosVigentesFirebase) || window.catalogoOfflineActual || [];
+let productos=catalogoProductosAdmin();
 
 let categoria=document.getElementById("categoriaInicioPro")?.value||"todas";
 let filtrados=productos.filter(p=>(categoria==="todas"||(p.categoria||"General")===categoria)&& (
@@ -651,7 +670,7 @@ function seleccionarProducto(id){
 if(typeof window.agregarAlCarrito === "function") { window.agregarAlCarrito(id); return; }
 localStorage.setItem("productoPedido",id);
 // Usar el catálogo que aparece en pantalla, no una lista local desactualizada.
-const catalogo=(typeof productosVigentesFirebase!=="undefined" && Array.isArray(productosVigentesFirebase) && productosVigentesFirebase.length ? productosVigentesFirebase : window.catalogoOfflineActual) || [];
+const catalogo=catalogoProductosAdmin();
 const seleccionado=catalogo.find(p=>String(p.id)===String(id));
 if(seleccionado) localStorage.setItem("productoSeleccionadoPedido",JSON.stringify(seleccionado));
 else localStorage.removeItem("productoSeleccionadoPedido");
@@ -659,18 +678,20 @@ window.location.href="pedidos.html";
 }
 
 
-function cargarPedido(){
+async function cargarPedido(){
 
 let id=localStorage.getItem("productoPedido");
-
-let productos=JSON.parse(localStorage.getItem("productos")||"[]");
-
 // Priorizar los datos exactos del producto pulsado (incluido su código).
 let seleccionado=JSON.parse(localStorage.getItem("productoSeleccionadoPedido")||"null");
+if(!seleccionado && window.catalogoOfflineListo) await window.catalogoOfflineListo;
+let productos=catalogoProductosAdmin();
 let p=seleccionado && String(seleccionado.id)===String(id)
   ? seleccionado : productos.find(x=>String(x.id)===String(id));
 
 if(!p)return;
+// La reserva atómica empieza antes de que el usuario termine de completar
+// cliente y pago; se reutiliza al pulsar Phone o PDF.
+prepararReservaNumeroNotaVentaPOS();
 
 localStorage.setItem("productoActualPedido",JSON.stringify(p));
 
@@ -685,6 +706,8 @@ document.getElementById("productoPedido").innerHTML=`
 <p class="dato-producto">Precio: S/. ${p.precio}</p>
 
 `;
+activarPreparacionBoletasBorradorPOS();
+programarPreparacionBoletasBorradorPOS(0);
 
 }
 
@@ -720,6 +743,7 @@ function actualizarSubtotalPedido(){
  let t=document.getElementById("totalPedido");
  if(s) s.innerHTML="Subtotal: S/. "+subtotal.toFixed(2);
  if(t) t.innerHTML="Total: S/. "+subtotal.toFixed(2);
+ if(typeof programarPreparacionBoletasBorradorPOS==='function')programarPreparacionBoletasBorradorPOS(120);
 }
 
 
@@ -729,127 +753,299 @@ function obtenerDatosClientePedido(){
    telefonoCliente:valor('telefonoCliente'),direccionCliente:valor('direccionCliente')};
 }
 
-function generarPedido(silencioso=false){
- if(window.pedidoRegistradoEnPantalla)return;
+function formatearNumeroNotaVentaPOS(valor){
+ let raw='';
+ if(valor && typeof valor==='object'){
+  raw=valor.numeroNotaVenta || (window.POSNotaVenta?.codigo ? window.POSNotaVenta.codigo(valor) : valor.numero||'');
+ }else raw=valor??'';
+ raw=String(raw??'').trim();
+ const actual=raw.match(/^(?:POS\s+)?B-(\d+)$/i);
+ return actual?'B-'+actual[1].padStart(6,'0'):raw;
+}
+const CLAVE_RESERVA_NUMERO_NOTA_POS='pos_nota_venta_reserva_pendiente_v1';
+let numeroNotaVentaReservadoPOS='';
+let promesaReservaNumeroNotaVentaPOS=null;
+let baseBorradorVentaPOS=null;
+let borradorHoraFijadaPOS=false;
+let temporizadorPreparacionBoletasPOS=null;
 
-let p=JSON.parse(localStorage.getItem("productoActualPedido"));
+function reservarNumeroNotaVentaPOS(){
+ if(numeroNotaVentaReservadoPOS)return Promise.resolve(numeroNotaVentaReservadoPOS);
+ if(promesaReservaNumeroNotaVentaPOS)return promesaReservaNumeroNotaVentaPOS;
+ try{
+  const guardado=sessionStorage.getItem(CLAVE_RESERVA_NUMERO_NOTA_POS);
+  if(guardado){
+   numeroNotaVentaReservadoPOS=guardado;
+   programarPreparacionBoletasBorradorPOS(0);
+   return Promise.resolve(guardado);
+  }
+ }catch(_){}
+ promesaReservaNumeroNotaVentaPOS=Promise.resolve().then(async()=>{
+  if(window.POSNotaVenta?.reservarSiguiente)return await window.POSNotaVenta.reservarSiguiente();
+  const clave='pos_contador_nota_venta_v1';
+  let max=Number(localStorage.getItem(clave)||0);
+  try{for(const p of JSON.parse(localStorage.getItem('pedidos')||'[]')){const m=String(p.numeroNotaVenta||'').match(/^(?:POS\s+)?B-(\d+)$/i);if(m)max=Math.max(max,Number(m[1]));}}catch(_){}
+  const siguiente=max+1;localStorage.setItem(clave,String(siguiente));return 'POS B-'+String(siguiente).padStart(6,'0');
+ }).then(numero=>{
+  numeroNotaVentaReservadoPOS=numero;
+  try{sessionStorage.setItem(CLAVE_RESERVA_NUMERO_NOTA_POS,numero);}catch(_){}
+  programarPreparacionBoletasBorradorPOS(0);
+  return numero;
+ }).catch(error=>{
+  promesaReservaNumeroNotaVentaPOS=null;
+  throw error;
+ });
+ return promesaReservaNumeroNotaVentaPOS;
+}
+function prepararReservaNumeroNotaVentaPOS(){
+ return reservarNumeroNotaVentaPOS().catch(error=>{
+  console.warn('No se pudo preparar anticipadamente la numeración:',error);
+  return null;
+ });
+}
+window.reservarNumeroNotaVentaPOS=reservarNumeroNotaVentaPOS;
+window.prepararReservaNumeroNotaVentaPOS=prepararReservaNumeroNotaVentaPOS;
 
-let pedido={
-fechaCreacion: Date.now(),
+function obtenerBaseBorradorVentaPOS(p){
+ const clave=String(p?.id||p?.codigo||p?.nombre||'producto');
+ if(!baseBorradorVentaPOS||baseBorradorVentaPOS.clave!==clave){
+  const ahora=Date.now();
+  baseBorradorVentaPOS={
+   clave,
+   fechaCreacion:ahora,
+   numero:'POS B-'+ahora+Math.floor(Math.random()*100000).toString().padStart(5,'0'),
+   identificadorUnicoPOS:typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():ahora+'-'+Math.random()
+  };
+ }
+ return baseBorradorVentaPOS;
+}
+function construirPedidoDesdeFormularioPOS(numeroVisible){
+ const p=JSON.parse(localStorage.getItem('productoActualPedido')||'null');
+ if(!p)return null;
+ const cantidad=obtenerCantidadPedido();
+ const base=obtenerBaseBorradorVentaPOS(p);
+ return {
+  fechaCreacion:base.fechaCreacion,
+  numero:base.numero,
+  numeroNotaVenta:numeroVisible,
+  identificadorUnicoPOS:base.identificadorUnicoPOS,
+  producto:p.nombre,
+  codigo:p.codigo,
+  precio:p.precio,
+  cantidad,
+  total:Number(p.precio||0)*cantidad,
+  subtotal:Number(p.precio||0)*cantidad,
+  fechaPedido:fechaActual(),
+  anticipo:0,
+  saldo:Number(p.precio||0)*cantidad,
+  fechaEntrega:'',
+  ...obtenerDatosClientePedido(),
+  ...((typeof window.obtenerPagoPOSProfesional==='function')?window.obtenerPagoPOSProfesional():{}),
+  mensajePedido:document.getElementById('mensajePedido')?document.getElementById('mensajePedido').value:'',
+  estado:'Pendiente'
+ };
+}
+function prepararBoletasBorradorPOS(){
+ if(window.pedidoRegistradoEnPantalla||!numeroNotaVentaReservadoPOS)return;
+ const pedido=construirPedidoDesdeFormularioPOS(numeroNotaVentaReservadoPOS);
+ if(!pedido)return;
+ if(typeof window.prepararPDFNotaVentaPOS==='function'){
+  try{window.prepararPDFNotaVentaPOS(pedido);}catch(error){console.warn('No se pudo preparar anticipadamente el PDF:',error);}
+ }
+ if(typeof window.prepararTicketCanvasPOS==='function'){
+  window.prepararTicketCanvasPOS(pedido).catch(error=>console.warn('No se pudo preparar anticipadamente la boleta móvil:',error));
+ }
+}
+function programarPreparacionBoletasBorradorPOS(retardo=160){
+ if(temporizadorPreparacionBoletasPOS)clearTimeout(temporizadorPreparacionBoletasPOS);
+ temporizadorPreparacionBoletasPOS=setTimeout(()=>{
+  temporizadorPreparacionBoletasPOS=null;
+  prepararBoletasBorradorPOS();
+ },retardo);
+}
+function activarPreparacionBoletasBorradorPOS(){
+ if(window.__posPreparacionBorradorActivada)return;
+ window.__posPreparacionBorradorActivada=true;
+ const actualizar=()=>programarPreparacionBoletasBorradorPOS(120);
+ const confirmar=()=>{
+  if(temporizadorPreparacionBoletasPOS)clearTimeout(temporizadorPreparacionBoletasPOS);
+  temporizadorPreparacionBoletasPOS=null;
+  prepararBoletasBorradorPOS();
+ };
+ ['cliente','dniCliente','telefonoCliente','direccionCliente','mensajePedido','cantidadPedido'].forEach(id=>{
+  const campo=document.getElementById(id);
+  if(campo){campo.addEventListener('input',actualizar);campo.addEventListener('change',confirmar);}
+ });
+ document.querySelectorAll('input[name="metodoPagoPro"]').forEach(campo=>campo.addEventListener('change',confirmar));
+ // Al iniciar la pulsación, actualiza la hora del comprobante y prepara la
+ // versión definitiva antes del evento click de Phone/PDF.
+ document.querySelectorAll('.acciones-pedido button[aria-label*="teléfono"], .acciones-pedido button[aria-label*="PDF"]').forEach(boton=>{
+  boton.addEventListener('pointerdown',()=>{
+   if(window.pedidoRegistradoEnPantalla||!numeroNotaVentaReservadoPOS)return;
+   if(baseBorradorVentaPOS)baseBorradorVentaPOS.fechaCreacion=Date.now();
+   borradorHoraFijadaPOS=true;
+   prepararBoletasBorradorPOS();
+  },{passive:true});
+ });
+}
+function consumirReservaNumeroNotaVentaPOS(){
+ numeroNotaVentaReservadoPOS='';
+ promesaReservaNumeroNotaVentaPOS=null;
+ try{sessionStorage.removeItem(CLAVE_RESERVA_NUMERO_NOTA_POS);}catch(_){}
+}
 
-numero:"PED-"+Date.now()+"-"+Math.floor(Math.random()*100000).toString().padStart(5,"0"),
-identificadorUnicoPOS:typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random(),
+async function generarPedido(silencioso=false){
+ if(window.pedidoRegistradoEnPantalla)return JSON.parse(localStorage.getItem("ultimoPedido")||"null");
+ let p=JSON.parse(localStorage.getItem("productoActualPedido")||"null");
+ if(!p)return null;
+ const cantidad=obtenerCantidadPedido();
+ if(typeof verificarStockVenta==='function' && !verificarStockVenta([{codigo:p.codigo,cantidad}])) return null;
+ let numeroVisible=numeroNotaVentaReservadoPOS;
+ if(!numeroVisible)numeroVisible=await reservarNumeroNotaVentaPOS();
+ if(baseBorradorVentaPOS&&!borradorHoraFijadaPOS)baseBorradorVentaPOS.fechaCreacion=Date.now();
+ borradorHoraFijadaPOS=false;
+ let pedido=construirPedidoDesdeFormularioPOS(numeroVisible);
+ if(!pedido)return null;
+ let pedidos=JSON.parse(localStorage.getItem("pedidos")||"[]");
+ pedidos.push(pedido);
+ localStorage.setItem("pedidos",JSON.stringify(pedidos));
+ window.pedidoRegistradoEnPantalla=true;
+ consumirReservaNumeroNotaVentaPOS();
+ if(typeof registrarSalidaStockVenta==='function') registrarSalidaStockVenta(pedido);
+ localStorage.setItem("ultimoPedido",JSON.stringify(pedido));
+ // El PDF vectorial se prepara antes de mostrar el cierre de venta para que
+ // el botón PDF solo tenga que iniciar la descarga. El PNG móvil se dibuja
+ // en segundo plano y se reutiliza al compartir.
+ if(typeof window.prepararPDFNotaVentaPOS==='function'){
+  try{window.prepararPDFNotaVentaPOS(pedido);}
+  catch(error){console.warn('No se pudo precargar el PDF:',error);}
+ }
+ if(typeof window.prepararTicketCanvasPOS==='function'){
+  window.prepararTicketCanvasPOS(pedido).catch(error=>console.warn('No se pudo precargar la boleta móvil:',error));
+ }
+ // Confirmación Firebase y descuento se realizan juntos desde registrarSalidaStockVenta.
+ const ticket=document.getElementById("ticket");
+ if(ticket)ticket.innerHTML=`
+ <h2>${localStorage.getItem("nombreTienda")||"Tienda"}</h2>
+ NOTA DE VENTA N°: ${formatearNumeroNotaVentaPOS(pedido)}<br>
+ Cliente: ${pedido.cliente}<br>
+ DNI: ${pedido.dniCliente||""}<br>
+ Teléfono: ${pedido.telefonoCliente||""}<br>
+ Dirección: ${pedido.direccionCliente||""}<br>
+ Producto: ${pedido.producto}<br>
+ Código: ${pedido.codigo}<br>
+ Fecha: ${pedido.fechaPedido}<br>
+ Total: S/. ${pedido.total}`;
+ if(!silencioso)alert("Pedido generado correctamente");
+ return pedido;
+}
 
-producto:p.nombre,
-
-codigo:p.codigo,
-
-precio:p.precio,
-
-cantidad:obtenerCantidadPedido(),
-
-total:Number(p.precio || 0) * obtenerCantidadPedido(),
-
-subtotal:Number(p.precio || 0) * obtenerCantidadPedido(),
-
-fechaPedido:fechaActual(),
-
-anticipo:0,
-
-saldo:(Number(p.precio || 0) * obtenerCantidadPedido()) - 0,
-
-fechaEntrega:"",
-
-...obtenerDatosClientePedido(),
-...((typeof window.obtenerPagoPOSProfesional==='function')?window.obtenerPagoPOSProfesional():{}),
-
-mensajePedido:document.getElementById("mensajePedido") ? document.getElementById("mensajePedido").value : "",
-estado:"Pendiente"
-
+let asegurarPedidoEnCursoPOS=null;
+async function asegurarPedido(silencioso=true){
+ if(window.pedidoRegistradoEnPantalla)return true;
+ if(!asegurarPedidoEnCursoPOS){
+  asegurarPedidoEnCursoPOS=generarPedido(silencioso).finally(()=>{asegurarPedidoEnCursoPOS=null;});
+ }
+ const pedido=await asegurarPedidoEnCursoPOS;
+ return !!pedido&&!!window.pedidoRegistradoEnPantalla;
+}
+// Camino síncrono para los botones: si la reserva se completó mientras el
+// usuario llenaba el formulario, registra localmente la venta en este mismo clic.
+window.generarPedidoInmediatoPOS=function(){
+ if(window.pedidoRegistradoEnPantalla){
+  try{return JSON.parse(localStorage.getItem('ultimoPedido')||'null');}catch(_){return null;}
+ }
+ if(!numeroNotaVentaReservadoPOS||asegurarPedidoEnCursoPOS)return null;
+ try{
+  const proceso=generarPedido(true);
+  if(proceso&&typeof proceso.catch==='function')proceso.catch(error=>console.error('No se pudo completar la venta:',error));
+  if(window.pedidoRegistradoEnPantalla)return JSON.parse(localStorage.getItem('ultimoPedido')||'null');
+ }catch(error){console.error('No se pudo registrar la venta inmediata:',error);}
+ return null;
 };
 
-
-if(typeof verificarStockVenta==='function' && !verificarStockVenta([{codigo:pedido.codigo,cantidad:pedido.cantidad}])) return;
-
-let pedidos=JSON.parse(localStorage.getItem("pedidos")||"[]");
-
-pedidos.push(pedido);
-
-localStorage.setItem("pedidos",JSON.stringify(pedidos));
-window.pedidoRegistradoEnPantalla=true;
-
-if(typeof registrarSalidaStockVenta==='function') registrarSalidaStockVenta(pedido);
-
-// Guardar el ultimo pedido para la impresión del ticket
-localStorage.setItem("ultimoPedido", JSON.stringify(pedido));
-
-// Confirmación Firebase y descuento se realizan juntos desde registrarSalidaStockVenta.
-
-
-document.getElementById("ticket").innerHTML=`
-
-<h2>${localStorage.getItem("nombreTienda")||"Tienda"}</h2>
-
-PEDIDO: ${pedido.numero}<br>
-
-Cliente: ${pedido.cliente}<br>
-DNI: ${pedido.dniCliente || ""}<br>
-Teléfono: ${pedido.telefonoCliente || ""}<br>
-Dirección: ${pedido.direccionCliente || ""}<br>
-
-Producto: ${pedido.producto}<br>
-
-Código: ${pedido.codigo}<br>
-
-Fecha pedido: ${pedido.fechaPedido}<br>
-
-Total: S/. ${pedido.total}
-
-`;
-
-if(!silencioso) alert("Pedido generado correctamente");
-
+function abrirVentanaPreparadaPOS(ancho=560,alto=850){
+ const ventana=window.open('','_blank',`width=${ancho},height=${alto}`);
+ if(ventana){
+  try{
+   ventana.document.open();
+   ventana.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Preparando nota de venta</title></head><body></body></html>');
+   ventana.document.close();
+  }catch(_){}
+ }
+ return ventana;
 }
-
-
-
-function asegurarPedido(silencioso=true){
-
-let ticket=document.getElementById("ticket");
-
-if(!window.pedidoRegistradoEnPantalla){
- generarPedido(silencioso);
+function ejecutarImpresionPendientePOS(modo='termica'){
+ // La ventana se abre antes del await para conservar la activación del clic
+ // en Chrome/Safari móvil mientras se reserva el número de venta.
+ const ventana=abrirVentanaPreparadaPOS(560,850);
+ return asegurarPedido().then(ok=>{
+  if(!ok){if(ventana&&!ventana.closed)ventana.close();return;}
+  if(typeof window.mostrarBoletaSupermercado==='function')
+   return window.mostrarBoletaSupermercado(modo,null,ventana);
+  if(ventana&&!ventana.closed)ventana.close();
+  alert('No se pudo cargar el formato de boleta.');
+ }).catch(error=>{
+  if(ventana&&!ventana.closed)ventana.close();
+  console.error('No se pudo preparar la impresión:',error);
+  alert('No se pudo preparar la impresión. Inténtalo nuevamente.');
+ });
 }
-
-}
-
-
 function imprimirTicket(){
- asegurarPedido();
- if(!window.pedidoRegistradoEnPantalla)return;
- if(typeof mostrarBoletaSupermercado === 'function') mostrarBoletaSupermercado('termica');
- else alert('No se pudo cargar el formato de boleta.');
+ if(window.pedidoRegistradoEnPantalla){
+  if(typeof mostrarBoletaSupermercado==='function')return mostrarBoletaSupermercado('termica');
+  alert('No se pudo cargar el formato de boleta.');return;
+ }
+ return ejecutarImpresionPendientePOS('termica');
 }
-
-function imprimirTicketTermico(){
- asegurarPedido();
- if(!window.pedidoRegistradoEnPantalla)return;
- if(typeof mostrarBoletaSupermercado === 'function') mostrarBoletaSupermercado('termica');
- else alert('No se pudo cargar el formato de boleta.');
+function imprimirTicketPC80(){
+ const ventana=abrirVentanaPreparadaPOS(480,720);
+ if(!ventana){alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo nuevamente.');return;}
+ const imprimir=pedido=>{
+  if(typeof window.imprimirBoletaPC80==='function')return window.imprimirBoletaPC80(pedido,ventana);
+  if(!ventana.closed)ventana.close();
+  alert('No se pudo cargar el formato de impresión PC de 80 mm.');
+ };
+ if(window.pedidoRegistradoEnPantalla){
+  let pedido=null;
+  try{pedido=JSON.parse(localStorage.getItem('ultimoPedido')||'null');}catch(_){pedido=null;}
+  return imprimir(pedido);
+ }
+ return asegurarPedido().then(ok=>{
+  if(!ok){if(!ventana.closed)ventana.close();return;}
+  let pedido=null;
+  try{pedido=JSON.parse(localStorage.getItem('ultimoPedido')||'null');}catch(_){pedido=null;}
+  return imprimir(pedido);
+ }).catch(error=>{
+  if(!ventana.closed)ventana.close();
+  console.error('No se pudo preparar la impresión PC de 80 mm:',error);
+  alert('No se pudo preparar la boleta para imprimir. Inténtalo nuevamente.');
+ });
 }
-
+window.imprimirTicketPC80=imprimirTicketPC80;
+function imprimirTicketTermico(){return imprimirTicket();}
 function imprimirTicketA4(){
- asegurarPedido();
- if(!window.pedidoRegistradoEnPantalla)return;
- if(typeof mostrarBoletaSupermercado === 'function') mostrarBoletaSupermercado('a4');
- else alert('No se pudo cargar el formato de boleta.');
+ if(window.pedidoRegistradoEnPantalla){
+  if(typeof mostrarBoletaSupermercado==='function')return mostrarBoletaSupermercado('a4');
+  alert('No se pudo cargar el formato de boleta.');return;
+ }
+ return ejecutarImpresionPendientePOS('a4');
 }
-
 function guardarPDF(){
- asegurarPedido();
- if(!window.pedidoRegistradoEnPantalla)return;
- if(typeof mostrarBoletaSupermercado === 'function') mostrarBoletaSupermercado();
- else alert('No se pudo cargar el formato de boleta.');
+ if(window.pedidoRegistradoEnPantalla){
+  if(typeof window.mostrarPDFNotaVentaFerreteria==='function')return window.mostrarPDFNotaVentaFerreteria();
+  alert('No se pudo cargar el formato PDF de la nota de venta.');return;
+ }
+ const pedidoInmediato=window.generarPedidoInmediatoPOS?.();
+ if(pedidoInmediato){
+  if(typeof window.mostrarPDFNotaVentaFerreteria==='function')return window.mostrarPDFNotaVentaFerreteria(pedidoInmediato);
+  alert('No se pudo cargar el formato PDF de la nota de venta.');return;
+ }
+ return asegurarPedido().then(ok=>{
+  if(!ok)return;
+  if(typeof window.mostrarPDFNotaVentaFerreteria==='function')window.mostrarPDFNotaVentaFerreteria();
+  else alert('No se pudo cargar el formato PDF de la nota de venta.');
+ });
 }
 
 
@@ -871,14 +1067,14 @@ let ticket = `
 <div class="centro">
 ${logo ? `<img src="${logo}" class="ticketLogo">`:""}
 <h2>${nombreTienda}</h2>
-<p>BOLETA DE PEDIDO</p>
+<p>NOTA DE VENTA</p>
 </div>
 
 --------------------------------
 
-Pedido: ${Date.now()}
+Nota de venta N°: ${Date.now()}
 
-Fecha pedido:
+Fecha:
 ${fecha}
 
 Producto:
@@ -981,10 +1177,10 @@ ${logo ? `<img class="logo" id="logoTicket" src="${logo}">` : ""}
 <h2>${tienda}</h2>
 
 <div class="linea"></div>
-<h3>BOLETA DE PEDIDO</h3>
+<h3>NOTA DE VENTA</h3>
 
 <div class="dato">
-N° PEDIDO:<br>${pedido.numero || ""}<br><br>
+NOTA DE VENTA N°:<br>${formatearNumeroNotaVentaPOS(pedido)}<br><br>
 CLIENTE:<br>${pedido.cliente || ""}<br><br>
 DNI:<br>${pedido.dniCliente || ""}<br><br>
 TELÉFONO:<br>${pedido.telefonoCliente || ""}<br><br>
@@ -992,7 +1188,7 @@ DIRECCIÓN:<br>${pedido.direccionCliente || ""}<br><br>
 PRODUCTO:<br>${pedido.producto || ""}<br><br>
 CODIGO:<br>${pedido.codigo || ""}<br><br>
 PRECIO:<br>S/. ${pedido.precio || "0"}<br><br>
-FECHA PEDIDO:<br>${pedido.fechaPedido || ""}<br><br>
+FECHA:<br>${pedido.fechaPedido || ""}<br><br>
 TOTAL:<br>S/. ${pedido.total || pedido.precio || "0"}
 </div>
 
@@ -1089,7 +1285,7 @@ pedidos.sort((a,b)=>{
  return fb - fa;
 });
 
-pedidos=pedidos.filter(p=>String(p.numero||"").includes(filtro));
+pedidos=pedidos.filter(p=>String(p.numero||"").toLowerCase().includes(String(filtro||"").toLowerCase()) || formatearNumeroNotaVentaPOS(p).toLowerCase().includes(String(filtro||"").toLowerCase()));
 
 div.innerHTML="";
 
@@ -1103,7 +1299,7 @@ pedidos.forEach((p)=>{
 
  div.innerHTML+=`
  <div class="card">
- <h3>📋 Pedido N° ${p.numero||""}</h3>
+ <h3>🧾 Nota de venta N° ${formatearNumeroNotaVentaPOS(p)}</h3>
  <p><b>👤 Cliente:</b> ${p.cliente||"No registrado"}</p>
  <p><b>🪪 DNI:</b> ${p.dniCliente||"No registrado"}</p>
  <p><b>📞 Teléfono:</b> ${p.telefonoCliente||"No registrado"}</p>
@@ -1166,7 +1362,7 @@ if(pedidos[i]){
 // ESCANER DE PRODUCTOS
 function buscarCodigo(codigo){
 
- let productos=JSON.parse(localStorage.getItem("productos")||"[]");
+ let productos=catalogoProductosAdmin();
 
  let producto=productos.find(p=>p.codigo.toLowerCase()===codigo.toLowerCase());
 

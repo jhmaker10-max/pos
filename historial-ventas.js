@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const soles=n=>'S/ '+(Number(n)||0).toFixed(2);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const numeroNotaVenta=p=>{let raw=window.POSNotaVenta?.codigo(p)||String(p?.numeroNotaVenta||p?.numero||'Sin número');raw=String(raw).trim();const m=raw.match(/^(?:POS\s+)?B-(\d+)$/i);return m?'B-'+m[1].padStart(6,'0'):raw;};
 const fechaLocal=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 let pedidos=[], seleccion='dia';
 function fechaVenta(p){
@@ -25,7 +26,7 @@ function lista(){
  return pedidos.filter(p=>{
   const key=String(p.numero||'')+'|'+String(p.fechaCreacion||'');
   if(vistos.has(key))return false;vistos.add(key);
-  return (seleccion==='todas'||seleccion==='siete'&&fechaVenta(p)>=desde&&fechaVenta(p)<=hoy||seleccion==='dia'&&fechaVenta(p)===f) && (!q||[p.numero,p.cliente,p.dniCliente,p.producto,p.codigo,...(p.items||[]).flatMap(x=>[x.nombre,x.codigo])].some(x=>String(x||'').toLowerCase().includes(q)));
+  return (seleccion==='todas'||seleccion==='siete'&&fechaVenta(p)>=desde&&fechaVenta(p)<=hoy||seleccion==='dia'&&fechaVenta(p)===f) && (!q||[p.numero,p.numeroNotaVenta,numeroNotaVenta(p),p.cliente,p.dniCliente,p.producto,p.codigo,...(p.items||[]).flatMap(x=>[x.nombre,x.codigo])].some(x=>String(x||'').toLowerCase().includes(q)));
  }).sort((a,b)=>Number(b.fechaCreacion||0)-Number(a.fechaCreacion||0));
 }
 function render(){
@@ -44,25 +45,33 @@ function render(){
   const el=document.createElement('article');el.className='ventas-registro';
   const pendiente=!!window.POSV25?.pendientes?.()?.[p.numero] || p.sincronizacionPOS==='pendiente';
   const sincronizacion=pendiente?'<div class="pos-v25-venta-pendiente">⚠ Pendiente de confirmar en Firebase</div>':'';
-  el.innerHTML=`<div class="ventas-registro-superior"><div><strong>${esc(p.numero||'Venta sin número')}</strong><small>${esc(fecha)}</small></div><strong class="ventas-monto">${soles(total(p))}</strong></div>${sincronizacion}<div class="ventas-detalles"><div><b>Cliente:</b> ${esc(p.cliente||'Público general')}</div><div><b>DNI:</b> ${esc(p.dniCliente||'—')}</div><div><b>Productos:</b><div class="ventas-productos">${nombres}</div></div><div><b>Artículos:</b> ${articulos(p)}</div><div><b>Pago:</b> ${esc(p.metodoPago||'No registrado')}</div></div><div class="ventas-botones"><button data-accion="ver" data-i="${original}" type="button">👁 Vista previa</button><button data-accion="pc" data-i="${original}" type="button">🧾 PC / 80 mm</button><button data-accion="phone" data-i="${original}" type="button">📱 Phone</button><button data-accion="pdf" data-i="${original}" type="button">📄 PDF</button></div>`;
+  el.innerHTML=`<div class="ventas-registro-superior"><div><strong>Nota de venta N°: ${esc(numeroNotaVenta(p))}</strong><small>${esc(fecha)}</small></div><strong class="ventas-monto">${soles(total(p))}</strong></div>${sincronizacion}<div class="ventas-detalles"><div><b>Cliente:</b> ${esc(p.cliente||'Público general')}</div><div><b>DNI:</b> ${esc(p.dniCliente||'—')}</div><div><b>Productos:</b><div class="ventas-productos">${nombres}</div></div><div><b>Artículos:</b> ${articulos(p)}</div><div><b>Pago:</b> ${esc(p.metodoPago||'No registrado')}</div></div><div class="ventas-botones"><button data-accion="ver" data-i="${original}" type="button">👁 Vista previa</button><button data-accion="pc" data-i="${original}" type="button">🧾 PC / 80 mm</button><button data-accion="phone" data-i="${original}" type="button">📱 Phone</button><button data-accion="pdf" data-i="${original}" type="button">📄 PDF</button></div>`;
   $('listaPedidos').append(el);
  });
 }
 async function actualizar(){
  $('estadoVentas').textContent='Actualizando…';
  // Se consulta Firebase si está disponible, sin borrar los datos guardados localmente.
- const locales=almacen();pedidos=locales;render();
+ const locales=almacen();pedidos=locales;
+ if(window.POSNotaVenta?.normalizarPedidos){
+  try{pedidos=await window.POSNotaVenta.normalizarPedidos(pedidos,[]);}catch(e){console.warn('No se pudieron numerar las ventas locales:',e);}
+ }
+ render();
+ let idsRemotos=[];
  try{
   if(typeof cloudDB!=='undefined'){
    const snap=await cloudDB.collection('pedidos').get();
-   const remoto=[];snap.forEach(d=>remoto.push(d.data()));
+   const remoto=[];snap.forEach(d=>{remoto.push(d.data());idsRemotos.push(d.id);});
    const porId=new Map();
-   [...locales,...remoto].forEach(p=>{if(p&&typeof p==='object')porId.set(String(p.numero||'')+'|'+String(p.fechaCreacion||''),p)});
+   [...locales,...remoto].forEach(p=>{if(p&&typeof p==='object'){const k=String(p.numero||'')+'|'+String(p.fechaCreacion||'');const anterior=porId.get(k)||{};porId.set(k,{...anterior,...p,numeroNotaVenta:p.numeroNotaVenta||anterior.numeroNotaVenta||''});}});
    pedidos=[...porId.values()];
    localStorage.setItem('pedidos',JSON.stringify(pedidos));
   }
   $('estadoVentas').textContent='Historial actualizado';
  }catch(e){$('estadoVentas').textContent='Mostrando ventas guardadas en este equipo';}
+ if(window.POSNotaVenta?.normalizarPedidos){
+  try{pedidos=await window.POSNotaVenta.normalizarPedidos(pedidos,idsRemotos);}catch(e){console.warn('No se pudieron normalizar los números de nota:',e);}
+ }
  render();window.dispatchEvent(new Event('pos-ventas-actualizadas'));
 }
 async function permiso(){

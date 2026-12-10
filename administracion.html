@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="estilos.css?v=89">
+<link rel="stylesheet" href="estilos.css?v=99">
 <title>Administración de tienda</title>
 <script src="acceso-panel-moderno.js?v=57"></script>
 </head>
@@ -13,6 +13,7 @@
     <button type="button" data-admin-destino="menuAdmin" onclick="volverMenuAdmin()">⌂ <span>Resumen</span></button>
     <button type="button" data-admin-destino="panelProductos" onclick="mostrarApartadoAdmin('panelProductos')">📦<span>Productos</span></button>
     <button type="button" data-admin-destino="panelStock" onclick="mostrarApartadoAdmin('panelStock')">📋 <span>Inventario</span></button>
+    <button type="button" data-admin-destino="panelClientes" onclick="mostrarApartadoAdmin('panelClientes')">👥 <span>Clientes</span></button>
     <button type="button" data-admin-destino="panelTienda" onclick="mostrarApartadoAdmin('panelTienda')">🎨 <span>Diseño y tienda</span></button>
     <button type="button" data-admin-destino="panelRespaldo" onclick="mostrarApartadoAdmin('panelRespaldo')">💾<span>Respaldo</span></button>
   </div>
@@ -42,6 +43,7 @@
         <span class="admin-menu-detalle">Registrar existencias, reposiciones y productos con poco stock</span>
         <span class="admin-menu-flecha">Abrir <span aria-hidden="true">↗</span></span>
       </button>
+      <button type="button" class="admin-menu-opcion" onclick="mostrarApartadoAdmin('panelClientes')"><span class="admin-menu-icono">👥</span><span class="admin-menu-titulo">CLIENTES</span><span class="admin-menu-detalle">Consulta los clientes registrados desde las boletas de venta</span><span class="admin-menu-flecha">Abrir ↗</span></button>
       <button type="button" class="admin-menu-opcion" onclick="mostrarApartadoAdmin('panelTienda')">
         <span class="admin-menu-icono">🎨</span>
         <span class="admin-menu-titulo">DISEÑO Y DATOS DE LA TIENDA</span>
@@ -99,12 +101,15 @@
         <button type="button" id="guardarProductoBtn" onclick="crearProducto()">CREAR PRODUCTO</button>
         <button type="button" class="admin-cancelar" id="cancelarEdicionBtn" onclick="cancelarEdicionProducto()" hidden>Cancelar edición</button>
       </div>
+      <button type="button" id="btnVerProductosAdmin" class="admin-ver-productos-movil" aria-controls="productosRegistradosAdmin" aria-expanded="false" onclick="abrirPanelProductosAdmin()">📦 Ver productos registrados</button>
     </section>
-    <section class="tarjeta">
-      <h2>📦 Productos registrados</h2>
+    <section id="productosRegistradosAdmin" class="tarjeta admin-productos-lista" aria-labelledby="productosRegistradosTitulo">
+      <button type="button" class="admin-productos-cerrar" onclick="cerrarPanelProductosAdmin()" aria-label="Cerrar productos registrados">×</button>
+      <h2 id="productosRegistradosTitulo">📦 Productos registrados</h2>
       <input id="buscadorAdmin" class="buscador" placeholder="🔎 Buscar por nombre o código" onkeyup="buscarAdmin()">
       <div id="listaProductos" class="grid"></div>
     </section>
+    <button type="button" id="fondoProductosAdmin" class="admin-productos-backdrop" hidden onclick="cerrarPanelProductosAdmin()" aria-label="Cerrar productos registrados"></button>
   </main>
 
   <main id="panelStock" class="admin-panel" hidden>
@@ -120,6 +125,43 @@
       <p class="inventario-ayuda">Los productos sin stock configurado siguen funcionando como antes. Al ingresar su primera cantidad, el control de existencias queda activo para ese producto.</p>
     </section>
   </main>
+
+  <main id="panelClientes" class="admin-panel" hidden>
+    <section class="tarjeta clientes-panel">
+      <div class="clientes-cabecera">
+        <div><h2>👥 Clientes registrados</h2><p class="admin-descripcion">Clientes que aceptaron registrarse al finalizar una venta. Busca por nombre, DNI, teléfono o dirección.</p></div>
+        <button type="button" class="clientes-actualizar" onclick="window.POSClientes?.cargarPanel()">↻ Actualizar</button>
+      </div>
+      <div class="clientes-resumen">
+        <article><span>Total de clientes</span><strong id="clientesTotal">0</strong></article>
+        <article><span>Con DNI registrado</span><strong id="clientesConDni">0</strong></article>
+        <article><span>Con teléfono</span><strong id="clientesConTelefono">0</strong></article>
+      </div>
+      <div class="clientes-buscador"><input id="clientesBuscar" type="search" placeholder="🔎 Buscar cliente por nombre, DNI o teléfono" oninput="window.POSClientes?.renderizarPanel()" aria-label="Buscar clientes"><span id="clientesEstado" role="status">Preparando lista de clientes…</span></div>
+      <div id="clientesLista" class="clientes-lista"><div class="clientes-vacio">Cargando clientes…</div></div>
+    </section>
+  </main>
+
+  <div id="clienteEditarModal" class="cliente-modal" hidden>
+    <div class="cliente-modal-fondo" data-cliente-modal-cerrar></div>
+    <section class="cliente-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="clienteEditarTitulo">
+      <header class="cliente-modal-cabecera">
+        <div><span class="cliente-modal-sobretitulo">GESTIÓN DE CLIENTES</span><h2 id="clienteEditarTitulo">Editar datos del cliente</h2><p>Actualiza la información guardada en el registro.</p></div>
+        <button type="button" id="clienteEditarCerrar" class="cliente-modal-cerrar" aria-label="Cerrar ventana">×</button>
+      </header>
+      <form id="clienteEditarForm" autocomplete="off">
+        <input type="hidden" id="clienteEditarId">
+        <div class="cliente-modal-campos">
+          <label>Nombre completo<input id="clienteEditarNombre" type="text" maxlength="120" required placeholder="Nombre del cliente"></label>
+          <label>DNI<input id="clienteEditarDni" type="text" inputmode="numeric" maxlength="15" placeholder="Número de documento"></label>
+          <label>Teléfono<input id="clienteEditarTelefono" type="tel" inputmode="tel" maxlength="30" placeholder="Número de contacto"></label>
+          <label class="cliente-modal-direccion">Dirección<input id="clienteEditarDireccion" type="text" maxlength="220" placeholder="Dirección del cliente"></label>
+        </div>
+        <p id="clienteEditarEstado" class="cliente-modal-estado" role="status" aria-live="polite"></p>
+        <footer class="cliente-modal-acciones"><button type="button" id="clienteEditarCancelar" class="cliente-modal-boton-secundario">Cancelar</button><button type="submit" id="clienteEditarGuardar" class="cliente-modal-boton-primario">Guardar cambios</button></footer>
+      </form>
+    </section>
+  </div>
 
   <main id="panelTienda" class="admin-panel" hidden>
     <section class="tarjeta">
@@ -203,7 +245,52 @@ function marcarNavegacionAdmin(id) {
   });
 }
 marcarNavegacionAdmin("menuAdmin");
+function abrirPanelProductosAdmin() {
+  const panel = document.getElementById('productosRegistradosAdmin');
+  const fondo = document.getElementById('fondoProductosAdmin');
+  const boton = document.getElementById('btnVerProductosAdmin');
+  if (!panel || !fondo || !boton) return;
+  if (typeof cargarProductos === 'function') cargarProductos();
+  document.body.classList.add('productos-admin-abierto');
+  fondo.hidden = false;
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-hidden', 'false');
+  boton.setAttribute('aria-expanded', 'true');
+  document.getElementById('buscadorAdmin')?.focus({preventScroll:true});
+}
+function cerrarPanelProductosAdmin(devolverFoco = true) {
+  const panel = document.getElementById('productosRegistradosAdmin');
+  const fondo = document.getElementById('fondoProductosAdmin');
+  const boton = document.getElementById('btnVerProductosAdmin');
+  document.body.classList.remove('productos-admin-abierto');
+  if (fondo) fondo.hidden = true;
+  if (panel) {
+    // El catálogo permanece visible debajo del formulario también en celular.
+    panel.removeAttribute('aria-hidden');
+    panel.removeAttribute('aria-modal');
+    panel.removeAttribute('role');
+  }
+  if (boton) {
+    boton.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) boton.focus({preventScroll:true});
+  }
+}
+document.addEventListener('keydown', evento => {
+  if (evento.key === 'Escape' && document.body.classList.contains('productos-admin-abierto')) {
+    cerrarPanelProductosAdmin();
+  }
+});
+window.addEventListener('resize', () => {
+  if (!window.matchMedia('(max-width:760px)').matches && document.body.classList.contains('productos-admin-abierto')) {
+    cerrarPanelProductosAdmin(false);
+  }
+});
+document.getElementById('listaProductos')?.addEventListener('click', evento => {
+  if (evento.target.closest('button[onclick^="editarProducto"]')) cerrarPanelProductosAdmin(false);
+}, true);
 function mostrarApartadoAdmin(id) {
+  cerrarPanelProductosAdmin(false);
   marcarNavegacionAdmin(id);
   document.getElementById('menuAdmin').hidden = true;
   document.getElementById('navegacionApartadoAdmin').hidden = false;
@@ -211,6 +298,7 @@ function mostrarApartadoAdmin(id) {
     panel.hidden = panel.id !== id;
   });
   // Al abrir Inventario se muestra el catálogo sin solicitar un código.
+  if(id === 'panelClientes' && window.POSClientes) window.POSClientes.cargarPanel();
   if(id === 'panelStock') {
     if(typeof window.renderizarInventario === 'function') window.renderizarInventario();
     if(typeof cargarProductosDesdeFirebase === 'function') {
@@ -222,6 +310,7 @@ function mostrarApartadoAdmin(id) {
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 function volverMenuAdmin() {
+  cerrarPanelProductosAdmin(false);
   marcarNavegacionAdmin("menuAdmin");
   document.querySelectorAll('.admin-panel').forEach(panel => panel.hidden = true);
   document.getElementById('navegacionApartadoAdmin').hidden = true;
@@ -242,14 +331,16 @@ function cancelarEdicionProducto() {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script src="firebase-cloud.js?v=70"></script>
+<script src="offline-catalog.js?v=2"></script>
+<script src="firebase-cloud.js?v=71"></script>
+<script src="clientes.js?v=4"></script>
 <script src="seguridad-pos-v25.js?v=69"></script>
 <script src="tema.js?v=67"></script>
 <script src="stock-alertas.js?v=88"></script>
-<script src="app.js?v=92"></script>
+<script src="app.js?v=101"></script>
 <script src="inventario.js?v=56"></script>
 <script src="transparencia-productos.js?v=6"></script>
-<script src="ticket_canvas.js?v=70"></script>
+<script src="ticket_canvas.js?v=79"></script>
 <script src="respaldo-pos-v25.js?v=56"></script>
 <script src="pos-profesional.js?v=67"></script>
 <script src="qr-pagos.js?v=2"></script>

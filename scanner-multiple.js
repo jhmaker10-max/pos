@@ -117,8 +117,10 @@ function sincronizarImagenes(){
 }
 function catalogo(){
  // Se usa el catálogo validado de Firebase; evita depender de una variable todavía sin cargar.
- if(typeof productosVigentesFirebase !== 'undefined' && Array.isArray(productosVigentesFirebase) && productosVigentesFirebase.length) return productosVigentesFirebase;
+ if(typeof productosConfirmadosPorServidor !== 'undefined' && productosConfirmadosPorServidor &&
+    typeof productosVigentesFirebase !== 'undefined' && Array.isArray(productosVigentesFirebase)) return productosVigentesFirebase;
  if(window.catalogoOfflineActual && Array.isArray(window.catalogoOfflineActual)) return window.catalogoOfflineActual;
+ if(typeof productosVigentesFirebase !== 'undefined' && Array.isArray(productosVigentesFirebase)) return productosVigentesFirebase;
  try {
   const copia=JSON.parse(localStorage.getItem('detallesmaite_catalogo_confirmado_v1')||'null');
   if(copia && Array.isArray(copia.productos)) return copia.productos;

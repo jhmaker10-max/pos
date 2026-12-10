@@ -3,6 +3,7 @@
 'use strict';
 let items=[];
 let pedidoGenerado=null;
+let pedidoCreandose=null;
 const $=id=>document.getElementById(id);
 const dinero=n=>'S/ '+Number(n||0).toFixed(2);
 const texto=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,14 +29,17 @@ function vista(){
  $('avisoPagoEscaneado').hidden=false;
  $('avisoPagoEscaneado').textContent='Los productos y cantidades vienen del carrito o del escáner.';
 }
-function crearPedido(){
+async function crearPedido(){
  if(pedidoGenerado)return pedidoGenerado;
+ if(pedidoCreandose)return pedidoCreandose;
+ pedidoCreandose=(async()=>{
  if(typeof verificarStockVenta==='function' && !verificarStockVenta(items))return null;
  const total=importe();
  const anticipo=0;
- const numero='PED-'+Date.now()+'-'+Math.floor(Math.random()*100000).toString().padStart(5,'0');
+ const numero='POS B-'+Date.now()+Math.floor(Math.random()*100000).toString().padStart(5,'0');
+ const numeroNotaVenta=window.reservarNumeroNotaVentaPOS?await window.reservarNumeroNotaVentaPOS():'POS B-'+String(Date.now()%1000000).padStart(6,'0');
  const fecha=new Date().toLocaleDateString('es-PE');
- const pedido={numero,identificadorUnicoPOS:typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),fechaCreacion:Date.now(),fechaPedido:fecha,
+ const pedido={numero,numeroNotaVenta,identificadorUnicoPOS:typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),fechaCreacion:Date.now(),fechaPedido:fecha,
   producto:items.map(p=>p.nombre).join(', '),codigo:items.map(p=>p.codigo).join(', '),
   precio:total,cantidad:items.reduce((s,p)=>s+p.cantidad,0),total,subtotal:total,
   items:items.map(p=>({nombre:p.nombre,codigo:p.codigo,precio:p.precio,cantidad:p.cantidad})),
@@ -43,6 +47,13 @@ function crearPedido(){
   ...((typeof window.obtenerPagoPOSProfesional==='function')?window.obtenerPagoPOSProfesional():{}),
   fechaEntrega:'',mensajePedido:$('mensajePedido')?.value||'',estado:'Pendiente'};
  localStorage.setItem('ultimoPedido',JSON.stringify(pedido));
+ if(typeof window.prepararPDFNotaVentaPOS==='function'){
+  try{window.prepararPDFNotaVentaPOS(pedido);}
+  catch(error){console.warn('No se pudo precargar el PDF:',error);}
+ }
+ if(typeof window.prepararTicketCanvasPOS==='function'){
+  window.prepararTicketCanvasPOS(pedido).catch(error=>console.warn('No se pudo precargar la boleta móvil:',error));
+ }
  try{
   const pedidos=JSON.parse(localStorage.getItem('pedidos')||'[]');
   pedidos.push(pedido);localStorage.setItem('pedidos',JSON.stringify(pedidos));
@@ -52,13 +63,19 @@ function crearPedido(){
  pedidoGenerado=pedido;
  window.pedidoEscaneadoYaGenerado=true;
  window.prepararPedidoEscaneadoParaCompartir=crearPedido;
+ const codigoNotaVentaRaw=String(window.POSNotaVenta?.codigo?window.POSNotaVenta.codigo(pedido):pedido.numeroNotaVenta||'').trim();
+ const codigoNotaVentaMatch=codigoNotaVentaRaw.match(/^(?:POS\s+)?B-(\d+)$/i);
+ const codigoNotaVentaVisible=codigoNotaVentaMatch?'B-'+codigoNotaVentaMatch[1].padStart(6,'0'):codigoNotaVentaRaw;
  $('ticket').innerHTML='<h2>'+texto(localStorage.getItem('nombreTienda')||'Tienda')+'</h2>'+ 
-  '<p>BOLETA DE PEDIDO: '+texto(numero)+'</p><p>Cliente: '+texto(pedido.cliente)+'</p>'+
+  '<p>NOTA DE VENTA N°: '+texto(codigoNotaVentaVisible)+'</p><p>Cliente: '+texto(pedido.cliente)+'</p>'+
   '<p>DNI: '+texto(pedido.dniCliente)+'</p><p>Teléfono: '+texto(pedido.telefonoCliente)+'</p><p>Dirección: '+texto(pedido.direccionCliente)+'</p>'+ 
   pedido.items.map(p=>'<p>'+texto(p.nombre)+' · '+texto(p.codigo)+' · '+p.cantidad+' × '+dinero(p.precio)+' = '+dinero(p.precio*p.cantidad)+'</p>').join('')+
   '<strong>Total a pagar: '+dinero(total)+'</strong>';
  return pedido;
+})();
+ try{return await pedidoCreandose;}finally{pedidoCreandose=null;}
 }
+
 window.iniciarPagoEscaneado=function(){
  let cargados=[];
  try{cargados=JSON.parse(sessionStorage.getItem('maitePagoEscaneadoV1')||'[]');}catch(_){}
@@ -75,8 +92,40 @@ window.iniciarPagoEscaneado=function(){
  vista();
  // Preparar el pedido desde el botón Compartir, sin imprimir antes.
  window.prepararPedidoEscaneadoParaCompartir=crearPedido;
- window.imprimirTicket=function(){if(!crearPedido())return;if(typeof mostrarBoletaSupermercado==='function')mostrarBoletaSupermercado();else alert('No se pudo abrir la boleta.');};
- window.imprimirTicketTermico=function(){if(!crearPedido())return;if(typeof mostrarBoletaSupermercado==='function')mostrarBoletaSupermercado('termica');else alert('No se pudo abrir la boleta.');};
- window.guardarPDF=function(){if(!crearPedido())return;if(typeof mostrarBoletaSupermercado==='function')mostrarBoletaSupermercado();else alert('No se pudo abrir la boleta.');};
+ window.imprimirTicket=async function(){
+  if(pedidoGenerado){if(typeof mostrarBoletaSupermercado==='function')return mostrarBoletaSupermercado('termica',pedidoGenerado);alert('No se pudo abrir la boleta.');return;}
+  const ventana=window.open('','_blank','width=560,height=850');
+  const pedido=await crearPedido();
+  if(!pedido){if(ventana&&!ventana.closed)ventana.close();return;}
+  if(typeof mostrarBoletaSupermercado==='function')return mostrarBoletaSupermercado('termica',pedido,ventana);
+  if(ventana&&!ventana.closed)ventana.close();alert('No se pudo abrir la boleta.');
+ };
+ window.imprimirTicketPC80=async function(){
+  const ventana=window.open('','_blank','width=480,height=720');
+  if(!ventana){alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo nuevamente.');return;}
+  try{
+   const pedido=pedidoGenerado||await crearPedido();
+   if(!pedido){if(!ventana.closed)ventana.close();return;}
+   if(typeof window.imprimirBoletaPC80==='function')return await window.imprimirBoletaPC80(pedido,ventana);
+   if(!ventana.closed)ventana.close();
+   alert('No se pudo cargar el formato de impresión PC de 80 mm.');
+  }catch(error){
+   if(!ventana.closed)ventana.close();
+   console.error('No se pudo preparar la boleta escaneada para impresión PC:',error);
+   alert('No se pudo preparar la boleta para imprimir. Inténtalo nuevamente.');
+  }
+ };
+ window.imprimirTicketTermico=window.imprimirTicket;
+ window.guardarPDF=function(){
+  if(pedidoGenerado){
+   if(typeof window.mostrarPDFNotaVentaFerreteria==='function')return window.mostrarPDFNotaVentaFerreteria(pedidoGenerado);
+   alert('No se pudo cargar el formato PDF de la nota de venta.');return;
+  }
+  return crearPedido().then(pedido=>{
+   if(!pedido)return;
+   if(typeof window.mostrarPDFNotaVentaFerreteria==='function')window.mostrarPDFNotaVentaFerreteria(pedido);
+   else alert('No se pudo cargar el formato PDF de la nota de venta.');
+  });
+ };;
 };
 })();
