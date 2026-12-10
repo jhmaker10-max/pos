@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="estilos.css?v=99">
+<link rel="stylesheet" href="estilos.css?v=102">
 <title>Administración de tienda</title>
 <script src="acceso-panel-moderno.js?v=57"></script>
 </head>
@@ -163,17 +163,17 @@
     </section>
   </div>
 
-  <main id="panelTienda" class="admin-panel" hidden>
+  <main id="panelTienda" class="admin-panel" data-tienda-active="datos" hidden>
     <section class="tarjeta">
       <h2>🏪 Datos de la tienda</h2>
       <p class="admin-descripcion">Edita la información que se muestra en tu tienda y en los comprobantes.</p>
-      <label>Nombre de tienda</label>
+      <label for="nombreTienda">Nombre de tienda</label>
       <input id="nombreTienda" placeholder="Nombre de la tienda">
-      <label>Número de contacto</label>
+      <label for="contactoTienda">Número de contacto</label>
       <input id="contactoTienda" placeholder="Ejemplo: 999999999">
-      <label>Mensaje de la tienda</label>
+      <label for="mensajeTienda">Mensaje de la tienda</label>
       <input id="mensajeTienda" placeholder="Mensaje o descripción de la tienda">
-      <label>Mensaje del comprobante</label>
+      <label for="mensajeTicket">Mensaje del comprobante</label>
       <input id="mensajeTicket" placeholder="Gracias por tu compra">
       <section class="pos-qr-admin">
         <header class="qr-head"><span class="qr-head-icon">▦</span><div><small>CONFIGURACIÓN DE COBROS</small><h3>Pagos con QR</h3><p>Administra los códigos que verán tus clientes al pagar con Yape o Plin.</p></div></header>
@@ -182,12 +182,12 @@
           <article class="pos-qr-admin-item qr-plin"><header class="qr-card-head"><span class="qr-brand">P</span><div><h4>Plin</h4><small id="qrPlinEstado">Sin configurar</small></div></header><div class="qr-preview"><img id="qrPlinVista" class="pos-qr-admin-imagen" alt="QR de Plin" hidden><div id="qrPlinVacio" class="qr-empty"><span>▦</span><b>QR no configurado</b><small>Agrega la imagen de tu QR.</small></div></div><div class="qr-actions"><label for="qrPlinInput" class="qr-upload">Subir / cambiar QR</label><input type="file" id="qrPlinInput" accept="image/png,image/jpeg,image/webp"><button type="button" id="qrPlinQuitar" class="pos-qr-quitar">Quitar</button></div></article>
         </div><p class="qr-admin-note">ⓘ Admite PNG, JPG o WebP. Pulsa <b>GUARDAR CAMBIOS</b> para aplicar la configuración.</p>
       </section>
-      <label>Contraseña del panel administrador</label>
+      <label for="claveAdmin">Contraseña del panel administrador</label>
       <input id="claveAdmin" type="password" placeholder="Cambiar contraseña">
-      <label>Logo de la tienda</label>
+      <label for="logoInput">Logo de la tienda</label>
       <input type="file" id="logoInput" accept=".png,.jpg,.jpeg,.svg">
       <img id="logoVista" class="preview" alt="Vista previa del logo">
-      <label>Icono de la aplicación en el celular (PWA)</label>
+      <label for="logoPWAInput">Icono de la aplicación en el celular (PWA)</label>
       <input type="file" id="logoPWAInput" accept=".png,.jpg,.jpeg">
       <img id="logoPWAVista" class="preview" alt="Vista previa del icono de la aplicación">
       <small>Para el icono del celular se recomienda una imagen cuadrada de 512 × 512 px.</small>
@@ -219,6 +219,11 @@
         <button type="button" class="admin-cancelar" onclick="restaurarColores()">Restaurar colores</button>
       </div>
     </section>
+    <nav class="admin-tienda-tabs" role="tablist" aria-label="Secciones de configuración de la tienda">
+      <button type="button" role="tab" id="tabTiendaDatos" data-tienda-tab="datos" aria-controls="panelTienda" aria-selected="true" onclick="seleccionarPestanaTienda('datos')">🏪 <span>Datos y logos</span></button>
+      <button type="button" role="tab" id="tabTiendaQR" data-tienda-tab="qr" aria-controls="panelTienda" aria-selected="false" tabindex="-1" onclick="seleccionarPestanaTienda('qr')">▦ <span>QR de pagos</span></button>
+      <button type="button" role="tab" id="tabTiendaColores" data-tienda-tab="colores" aria-controls="panelTienda" aria-selected="false" tabindex="-1" onclick="seleccionarPestanaTienda('colores')">🎨 <span>Colores</span></button>
+    </nav>
   </main>
   <main id="panelRespaldo" class="admin-panel" hidden>
     <section class="tarjeta pos-v25-respaldo">
@@ -289,8 +294,22 @@ window.addEventListener('resize', () => {
 document.getElementById('listaProductos')?.addEventListener('click', evento => {
   if (evento.target.closest('button[onclick^="editarProducto"]')) cerrarPanelProductosAdmin(false);
 }, true);
+function seleccionarPestanaTienda(seccion) {
+  const panel = document.getElementById('panelTienda');
+  if (!panel || !['datos', 'qr', 'colores'].includes(seccion)) return;
+  panel.dataset.tiendaActive = seccion;
+  document.querySelectorAll('[data-tienda-tab]').forEach(tab => {
+    const seleccionada = tab.dataset.tiendaTab === seccion;
+    tab.classList.toggle('activo', seleccionada);
+    tab.setAttribute('aria-selected', String(seleccionada));
+    if (seleccionada) tab.removeAttribute('tabindex');
+    else tab.setAttribute('tabindex', '-1');
+  });
+}
 function mostrarApartadoAdmin(id) {
   cerrarPanelProductosAdmin(false);
+  document.body.classList.toggle('admin-tienda-activa', id === 'panelTienda');
+  if (id === 'panelTienda') seleccionarPestanaTienda('datos');
   marcarNavegacionAdmin(id);
   document.getElementById('menuAdmin').hidden = true;
   document.getElementById('navegacionApartadoAdmin').hidden = false;
@@ -311,6 +330,7 @@ function mostrarApartadoAdmin(id) {
 }
 function volverMenuAdmin() {
   cerrarPanelProductosAdmin(false);
+  document.body.classList.remove('admin-tienda-activa');
   marcarNavegacionAdmin("menuAdmin");
   document.querySelectorAll('.admin-panel').forEach(panel => panel.hidden = true);
   document.getElementById('navegacionApartadoAdmin').hidden = true;

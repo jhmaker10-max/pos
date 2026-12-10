@@ -5564,3 +5564,962 @@ body.pagina-pedidos .pedido-clientes-sin-resultados{padding:12px 11px;font-size:
     pointer-events: none !important;
   }
 }
+
+
+/* POS móvil: cajas del apartado Diseño y tienda con el mismo acabado
+   del panel de productos. Solo presentación en celulares; escritorio intacto. */
+@media screen and (max-width: 760px) {
+  body.pos-pro-admin #panelTienda {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta {
+    width: calc(100% + 24px) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 -12px !important;
+    padding: 15px 12px !important;
+    box-sizing: border-box !important;
+    border: 1px solid var(--borde-ui, #e7d8e1) !important;
+    border-radius: 18px !important;
+    background: var(--producto-fondo, #fff) !important;
+    box-shadow: 0 7px 20px rgba(20, 24, 34, .13) !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0 !important;
+    row-gap: 8px !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child > * {
+    grid-column: 1 / -1 !important;
+    min-width: 0 !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta > h2 {
+    margin: 0 0 5px !important;
+    padding: 0 2px 10px !important;
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta > .admin-descripcion {
+    margin: 0 0 12px !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child > label {
+    margin: 6px 0 0 !important;
+    font-size: 11px !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child > input:not([type="file"]) {
+    width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child > input[type="file"] {
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 8px !important;
+    border-radius: 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child > img.preview {
+    max-width: 100% !important;
+    margin: 4px 0 8px !important;
+    border-radius: 13px !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:first-child > .pos-qr-admin {
+    margin: 13px 0 !important;
+    padding: 13px !important;
+    border: 1px solid var(--borde-ui, #e7d8e1) !important;
+    border-radius: 16px !important;
+    background: var(--fondo, #fff7fb) !important;
+    box-shadow: 0 4px 14px rgba(20, 24, 34, .07) !important;
+  }
+
+  body.pos-pro-admin #panelTienda .pos-qr-admin .pos-qr-admin-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  body.pos-pro-admin #panelTienda .pos-qr-admin .pos-qr-admin-item {
+    min-width: 0 !important;
+    padding: 13px !important;
+    border: 1px solid var(--borde-ui, #e7d8e1) !important;
+    border-radius: 14px !important;
+    background: var(--producto-fondo, #fff) !important;
+    box-shadow: 0 3px 11px rgba(20, 24, 34, .06) !important;
+  }
+
+  body.pos-pro-admin #panelTienda .pos-pro-temas {
+    margin: 12px 0 15px !important;
+    padding: 13px !important;
+    border: 1px solid var(--borde-ui, #e7d8e1) !important;
+    border-radius: 15px !important;
+    background: var(--fondo, #fff7fb) !important;
+    box-shadow: 0 4px 13px rgba(20, 24, 34, .06) !important;
+  }
+
+  body.pos-pro-admin #panelTienda .pos-pro-temas-opciones {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  body.pos-pro-admin #panelTienda .pos-pro-temas-opciones button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 8px 6px !important;
+    border-radius: 11px !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:nth-child(2) .panel-colores {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:nth-child(2) .opcion-color {
+    min-height: 68px !important;
+    padding: 11px 12px !important;
+    border: 1px solid var(--borde-ui, #e7d8e1) !important;
+    border-radius: 14px !important;
+    background: var(--fondo, #fff7fb) !important;
+    box-shadow: 0 3px 11px rgba(20, 24, 34, .05) !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:nth-child(2) .opcion-color label {
+    min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .tarjeta:nth-child(2) .opcion-color input[type="color"] {
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 42px !important;
+    border-radius: 10px !important;
+  }
+
+  body.pos-pro-admin #panelTienda .admin-vista-colores {
+    margin: 14px 0 10px !important;
+    padding: 13px !important;
+    border: 1px solid var(--borde-ui, #e7d8e1) !important;
+    border-radius: 15px !important;
+    background: var(--fondo, #fff7fb) !important;
+    box-shadow: 0 4px 13px rgba(20, 24, 34, .06) !important;
+  }
+
+  body.pos-pro-admin #panelTienda .admin-acciones-form {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    margin-top: 13px !important;
+  }
+
+  body.pos-pro-admin #panelTienda .admin-acciones-form button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 45px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+  }
+}
+
+
+/* Panel Diseño y tienda: navegación por pestañas compactas, solo en celulares.
+   En escritorio la barra permanece oculta y el diseño original no cambia. */
+.admin-tienda-tabs { display: none; }
+@media screen and (max-width: 760px) {
+  body.pos-pro-admin #panelTienda {
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+  }
+
+  body.pos-pro-admin #panelTienda > .admin-tienda-tabs {
+    display: flex !important;
+    order: -1;
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 6px;
+    z-index: 30;
+    width: 100%;
+    min-width: 0;
+    gap: 5px;
+    margin: 0 0 1px;
+    padding: 5px;
+    box-sizing: border-box;
+    border: 1px solid var(--borde-ui, #e7d8e1);
+    border-radius: 14px;
+    background: var(--producto-fondo, #fff);
+    box-shadow: 0 5px 15px rgba(20, 24, 34, .10);
+  }
+
+  body.pos-pro-admin #panelTienda > .admin-tienda-tabs button {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 7px 5px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--producto-datos-color, #4d3040);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: normal;
+    cursor: pointer;
+  }
+
+  body.pos-pro-admin #panelTienda > .admin-tienda-tabs button span {
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  body.pos-pro-admin #panelTienda > .admin-tienda-tabs button.activo,
+  body.pos-pro-admin #panelTienda > .admin-tienda-tabs button[aria-selected="true"] {
+    border-color: color-mix(in srgb, var(--rosa) 28%, transparent);
+    background: var(--rosa, #d96c9d);
+    color: var(--texto-sobre-principal, #fff);
+    box-shadow: 0 3px 9px color-mix(in srgb, var(--rosa) 25%, transparent);
+  }
+
+  /* Pestaña 1: datos generales, contraseña y logotipos. */
+  body.pos-pro-admin #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child {
+    display: grid !important;
+  }
+  body.pos-pro-admin #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > .pos-qr-admin,
+  body.pos-pro-admin #panelTienda[data-tienda-active="datos"] > .tarjeta:nth-child(2) {
+    display: none !important;
+  }
+
+  /* Pestaña 2: deja visible únicamente la caja de códigos QR. */
+  body.pos-pro-admin #panelTienda[data-tienda-active="qr"] > .tarjeta:first-child {
+    display: block !important;
+  }
+  body.pos-pro-admin #panelTienda[data-tienda-active="qr"] > .tarjeta:first-child > :not(.pos-qr-admin),
+  body.pos-pro-admin #panelTienda[data-tienda-active="qr"] > .tarjeta:nth-child(2) {
+    display: none !important;
+  }
+  body.pos-pro-admin #panelTienda[data-tienda-active="qr"] > .tarjeta:first-child > .pos-qr-admin {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* Pestaña 3: solo el panel de colores y su vista previa. */
+  body.pos-pro-admin #panelTienda[data-tienda-active="colores"] > .tarjeta:first-child {
+    display: none !important;
+  }
+  body.pos-pro-admin #panelTienda[data-tienda-active="colores"] > .tarjeta:nth-child(2) {
+    display: block !important;
+  }
+}
+
+
+/* POS móvil V8 — cada pestaña de Diseño y tienda cabe en una sola pantalla.
+   Los ajustes quedan limitados al panel activo en celulares; escritorio intacto. */
+@media screen and (max-width: 760px) {
+  body.pos-pro-admin.admin-tienda-activa {
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-header {
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 6px 12px !important;
+    box-sizing: border-box !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-header-inner {
+    min-height: 38px !important;
+    align-items: center !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-header-eyebrow,
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-header p {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-header h1 {
+    margin: 0 !important;
+    font-size: 17px !important;
+    line-height: 1.15 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-regresar {
+    min-height: 32px !important;
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+  }
+
+  body.pos-pro-admin.admin-tienda-activa .admin-contenedor {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    height: calc(100dvh - 120px) !important;
+    min-height: 0 !important;
+    padding: 7px 12px 7px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .admin-volver-contenedor {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .admin-volver {
+    width: 100% !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 5px 10px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+  }
+
+  body.pos-pro-admin.admin-tienda-activa #panelTienda {
+    display: grid !important;
+    flex: 1 1 auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 42px minmax(0, 1fr) !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda > .admin-tienda-tabs {
+    position: relative !important;
+    top: auto !important;
+    display: flex !important;
+    grid-row: 1 !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    gap: 5px !important;
+    box-sizing: border-box !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda > .admin-tienda-tabs button {
+    min-height: 32px !important;
+    padding: 4px 3px !important;
+    gap: 3px !important;
+    font-size: 13px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda > .admin-tienda-tabs button span {
+    font-size: 9px !important;
+    line-height: 1.05 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda > .tarjeta {
+    grid-row: 2 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 9px !important;
+    box-sizing: border-box !important;
+    border-radius: 15px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 13px rgba(20, 24, 34, .09) !important;
+  }
+
+  /* DATOS Y LOGOS: campos en dos columnas y vistas previas pequeñas. */
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: min-content !important;
+    align-content: start !important;
+    column-gap: 8px !important;
+    row-gap: 3px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > * {
+    min-width: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > h2,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > .admin-descripcion,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > .pos-qr-admin,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > small {
+    grid-column: 1 / -1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > h2 {
+    padding: 0 0 5px !important;
+    margin: 0 0 1px !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > .admin-descripcion {
+    margin: 0 0 3px !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > label {
+    align-self: end !important;
+    margin: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="nombreTienda"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #nombreTienda,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="mensajeTienda"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #mensajeTienda {
+    grid-column: 1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="contactoTienda"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #contactoTienda,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="mensajeTicket"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #mensajeTicket {
+    grid-column: 2 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="claveAdmin"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #claveAdmin,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > label[for="logoInput"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoInput,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoVista {
+    grid-column: 1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="logoPWAInput"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoPWAInput,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoPWAVista {
+    grid-column: 2 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #claveAdmin {
+    grid-column: 1 / -1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > input:not([type="file"]) {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 9px !important;
+    box-sizing: border-box !important;
+    font-size: 11px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > input[type="file"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    font-size: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] img.preview {
+    display: block !important;
+    width: 42px !important;
+    height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    margin: 0 auto !important;
+    padding: 2px !important;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] img.preview:not([src]),
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] img.preview[src=""] {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > small {
+    margin: 2px 0 0 !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* QR: Yape y Plin lado a lado con previsualizaciones compactas. */
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] > .tarjeta:first-child {
+    display: block !important;
+    padding: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] > .tarjeta:first-child > .pos-qr-admin {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-head {
+    flex: 0 0 auto !important;
+    gap: 7px !important;
+    padding: 4px 3px 7px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-head-icon {
+    width: 31px !important;
+    height: 31px !important;
+    font-size: 17px !important;
+    border-radius: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-head small {
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-head h3 {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.15 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-head p {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .pos-qr-admin-grid {
+    display: grid !important;
+    flex: 1 1 auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    min-height: 0 !important;
+    margin: 4px 0 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .pos-qr-admin-item {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 7px !important;
+    border-radius: 11px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-card-head {
+    gap: 6px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-brand {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    font-size: 15px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-card-head h4 {
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-card-head small {
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-preview {
+    flex: 1 1 auto !important;
+    height: clamp(82px, 15vh, 125px) !important;
+    min-height: 82px !important;
+    max-height: 125px !important;
+    border-radius: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .pos-qr-admin-imagen {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 4px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-empty {
+    gap: 3px !important;
+    padding: 5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-empty > span {
+    font-size: 21px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-empty b {
+    font-size: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-empty small {
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-upload,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .pos-qr-quitar {
+    min-width: 0 !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 4px !important;
+    border-radius: 8px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-upload {
+    flex: 1 1 auto !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .pos-qr-quitar {
+    flex: 0 0 47px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-admin-note {
+    flex: 0 0 auto !important;
+    margin: 4px 0 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 8px !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* COLORES: ocho selectores en cuatro filas, vista previa y acciones compactas. */
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] > .tarjeta:nth-child(2) {
+    display: block !important;
+    padding: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] > .tarjeta:nth-child(2) > h2 {
+    margin: 0 0 5px !important;
+    padding: 0 0 5px !important;
+    font-size: 15px !important;
+    line-height: 1.15 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-pro-temas {
+    margin: 4px 0 6px !important;
+    padding: 6px 7px !important;
+    border-radius: 10px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-pro-temas > strong {
+    font-size: 10px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-pro-temas-opciones {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    margin: 5px 0 0 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-pro-temas-opciones button {
+    min-height: 29px !important;
+    height: 29px !important;
+    padding: 3px 2px !important;
+    border-radius: 7px !important;
+    font-size: 9px !important;
+    white-space: nowrap !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-pro-temas > small,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] > .tarjeta:nth-child(2) > .admin-descripcion {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .panel-colores {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    margin: 0 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .opcion-color {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    min-height: 41px !important;
+    height: 41px !important;
+    padding: 4px 6px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .opcion-color label {
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .opcion-color input[type="color"] {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 29px !important;
+    padding: 2px !important;
+    border-radius: 6px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores {
+    margin: 6px 0 4px !important;
+    padding: 6px 7px !important;
+    border-radius: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores > strong {
+    margin: 0 0 4px !important;
+    font-size: 9px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    margin: 0 0 4px !important;
+    padding: 5px 6px !important;
+    border-radius: 7px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto .vista-nombre-producto,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto small,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto b {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-v27-vista-secundaria {
+    gap: 4px !important;
+    margin: 0 0 4px !important;
+    padding: 4px 6px !important;
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-v27-vista-secundaria small,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores > small {
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores > button {
+    min-width: 0 !important;
+    min-height: 27px !important;
+    height: 27px !important;
+    padding: 4px 8px !important;
+    border-radius: 7px !important;
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] #estadoColores {
+    min-height: 0 !important;
+    margin: 2px 0 !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-acciones-form {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin: 4px 0 0 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-acciones-form button {
+    min-width: 0 !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 5px 4px !important;
+    border-radius: 8px !important;
+    font-size: 9px !important;
+  }
+}
+
+/* En móviles de poca altura, reducir solo elementos visuales secundarios. */
+@media screen and (max-width: 760px) and (max-height: 760px) {
+  body.pos-pro-admin.admin-tienda-activa .pos-admin-header {
+    height: 46px !important;
+    min-height: 46px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa .admin-contenedor {
+    height: calc(100dvh - 114px) !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda {
+    grid-template-rows: 38px minmax(0, 1fr) !important;
+    gap: 5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda > .admin-tienda-tabs,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda > .admin-tienda-tabs button {
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-preview {
+    height: 78px !important;
+    min-height: 78px !important;
+  }
+}
+
+
+/* Ajustes de alineación y legibilidad para el modo de una sola pantalla. */
+@media screen and (max-width: 760px) {
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > h2 { grid-row: 1 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > .admin-descripcion { grid-row: 2 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="nombreTienda"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="contactoTienda"] { grid-row: 3 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #nombreTienda,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #contactoTienda { grid-row: 4 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="mensajeTienda"],
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="mensajeTicket"] { grid-row: 5 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #mensajeTienda,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #mensajeTicket { grid-row: 6 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="claveAdmin"] { grid-column: 1 / -1 !important; grid-row: 7 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #claveAdmin { grid-column: 1 / -1 !important; grid-row: 8 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="logoInput"] { grid-column: 1 !important; grid-row: 9 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] label[for="logoPWAInput"] { grid-column: 2 !important; grid-row: 9 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoInput { grid-column: 1 !important; grid-row: 10 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoPWAInput { grid-column: 2 !important; grid-row: 10 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoVista { grid-column: 1 !important; grid-row: 11 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] #logoPWAVista { grid-column: 2 !important; grid-row: 11 !important; }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > small { grid-row: 12 !important; }
+
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin img.pos-qr-admin-imagen[hidden] {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .pos-qr-admin-item {
+    justify-content: flex-start !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda .pos-qr-admin .qr-preview {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 170px !important;
+    max-height: none !important;
+    margin: 2px 0 6px !important;
+  }
+
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .opcion-color label {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-pro-temas-opciones button {
+    font-size: 9.5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores > strong,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto .vista-nombre-producto,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto small,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto b {
+    font-size: 9.5px !important;
+  }
+}
+
+@media screen and (max-width: 760px) and (max-height: 600px) {
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child {
+    row-gap: 1px !important;
+    padding: 6px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > h2 {
+    font-size: 12px !important;
+    padding-bottom: 2px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > .admin-descripcion,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > small,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] img.preview {
+    display: none !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > label {
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > input:not([type="file"]) {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="datos"] > .tarjeta:first-child > input[type="file"] {
+    min-height: 25px !important;
+    height: 25px !important;
+    padding: 2px !important;
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-preview {
+    min-height: 125px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .opcion-color {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 3px 5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .opcion-color label {
+    font-size: 8px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-acciones-form button {
+    min-height: 29px !important;
+    height: 29px !important;
+  }
+}
+
+
+@media screen and (max-width: 760px) and (max-height: 600px) {
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .pos-qr-admin-item {
+    gap: 4px !important;
+    padding: 5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-card-head {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-height: 28px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-brand {
+    width: 23px !important;
+    height: 23px !important;
+    font-size: 12px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-card-head > div {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-card-head h4 {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-card-head small {
+    display: block !important;
+    font-size: 7px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-preview {
+    flex: 0 0 80px !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    margin: 0 0 3px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-empty {
+    gap: 2px !important;
+    padding: 3px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-empty > span {
+    font-size: 17px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-empty b,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-empty small {
+    font-size: 7px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-actions {
+    flex: 0 0 27px !important;
+    height: 27px !important;
+    gap: 3px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .qr-upload,
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="qr"] .pos-qr-quitar {
+    min-height: 27px !important;
+    height: 27px !important;
+    font-size: 7px !important;
+  }
+}
+
+
+@media screen and (max-width: 760px) and (min-height: 651px) and (max-height: 700px) {
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores {
+    margin: 3px 0 2px !important;
+    padding: 4px 5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores > strong {
+    margin-bottom: 2px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-producto {
+    margin-bottom: 2px !important;
+    padding: 4px 5px !important;
+  }
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .pos-v27-vista-secundaria {
+    margin-bottom: 2px !important;
+    padding: 3px 5px !important;
+  }
+}
+
+@media screen and (max-width: 760px) and (max-height: 650px) {
+  body.pos-pro-admin.admin-tienda-activa #panelTienda[data-tienda-active="colores"] .admin-vista-colores {
+    display: none !important;
+  }
+}
