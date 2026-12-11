@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="estilos.css?v=94">
+<link rel="stylesheet" href="estilos.css?v=99">
 <script src="tema.js?v=67" defer></script>
 </head>
 
@@ -96,6 +96,13 @@
   </section>
 </div>
 
+<div id="posQrModal" class="pos-qr-modal" hidden>
+  <section class="pos-qr-modal-dialog" role="dialog" aria-modal="true" aria-label="Código QR de pago">
+    <button type="button" id="posQrModalClose" class="pos-qr-modal-close" aria-label="Cerrar código QR">×</button>
+    <div id="posQrModalContent" class="pos-qr-modal-content"></div>
+  </section>
+</div>
+
 <div id="ticket" class="ticket" aria-label="Vista previa de boleta" style="display:none"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -111,7 +118,7 @@
 <script src="clientes.js?v=4"></script>
 <script src="fin-venta-carrito.js?v=50"></script>
 <script src="pos-profesional.js?v=54"></script>
-<script src="qr-pagos.js?v=2"></script>
+<script src="qr-pagos.js?v=6"></script>
 <script>
 window.compartirBoletaDesdePedido=function(){
   if(new URLSearchParams(location.search).get('desde')==='escaner'){

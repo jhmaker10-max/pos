@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "pos-profesional-2-v131";
+const CACHE_NAME = "pos-profesional-2-v136";
 
 const APP_FILES = [
   "./",
@@ -10,6 +10,11 @@ const APP_FILES = [
   "estilos.css?v=92",
   "estilos.css?v=93",
   "estilos.css?v=94",
+  "estilos.css?v=95",
+  "estilos.css?v=96",
+  "estilos.css?v=97",
+  "estilos.css?v=98",
+  "estilos.css?v=99",
   "stock-alertas.js?v=88",
   "seguridad-pos-v25.js?v=69",
   "respaldo-pos-v25.js?v=56",
@@ -28,6 +33,10 @@ const APP_FILES = [
   "inventario.js?v=56",
   "pago-escaneado.js?v=63",
   "pago-escaneado.js?v=57",
+  "qr-pagos.js?v=3",
+  "qr-pagos.js?v=4",
+  "qr-pagos.js?v=5",
+  "qr-pagos.js?v=6",
   "ticket_canvas.js?v=79",
   "ticket_canvas.js?v=80",
   "ticket_canvas.js?v=71",
