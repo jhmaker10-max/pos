@@ -6578,9 +6578,18 @@ body.pagina-pedidos .pedido-clientes-sin-resultados{padding:12px 11px;font-size:
     line-height:1.25!important;
   }
   body.pos-pedido-v23 .pedido-formulario #estadoBusquedaCliente{
+    display:block!important;
     flex:0 0 auto!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
     min-height:0!important;
+    max-height:1.2em!important;
     margin-top:2px!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+    text-overflow:ellipsis!important;
+    box-sizing:border-box!important;
     font-size:10px!important;
     line-height:1.2!important;
   }
@@ -6851,4 +6860,61 @@ body.pagina-pedidos .pedido-clientes-sin-resultados{padding:12px 11px;font-size:
     border-radius:8px!important;image-rendering:auto!important;
   }
   .pos-qr-modal .qr-empty:not([hidden]){display:flex!important;}
+}
+
+
+/* POS V12 — mensaje de búsqueda completo junto al DNI en móviles.
+   El estado dispone de más ancho y el texto largo se recorta sin invadir otros campos. */
+@media (max-width:760px){
+  body.pos-pedido-v23 .pedido-formulario .pedido-campo-dni{
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    align-content:start!important;
+    column-gap:5px!important;
+    row-gap:3px!important;
+  }
+  body.pos-pedido-v23 .pedido-formulario .pedido-campo-dni>label{
+    grid-column:1!important;
+    grid-row:1!important;
+    min-width:0!important;
+    margin:0!important;
+    font-size:0!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+  body.pos-pedido-v23 .pedido-formulario .pedido-campo-dni>label::after{
+    content:"DNI";
+    display:block;
+    font-size:9px;
+    line-height:1.2;
+    font-weight:750;
+  }
+  body.pos-pedido-v23 .pedido-formulario .pedido-campo-dni>#dniCliente{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  body.pos-pedido-v23 .pedido-formulario .pedido-campo-dni>#estadoBusquedaCliente{
+    grid-column:2!important;
+    grid-row:1!important;
+    justify-self:end!important;
+    align-self:center!important;
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-height:1.2em!important;
+    margin:0!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+    text-overflow:ellipsis!important;
+    text-align:right!important;
+    font-size:8.5px!important;
+    line-height:1.2!important;
+  }
 }

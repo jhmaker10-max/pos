@@ -2,8 +2,9 @@
 <html lang="es">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="estilos.css?v=99">
+<link rel="stylesheet" href="estilos.css?v=102">
 <script src="tema.js?v=67" defer></script>
+<script src="mobile-input-zoom.js?v=1" defer></script>
 </head>
 
 <body class="pagina-pedidos pos-pedido-v23" onload="if(new URLSearchParams(location.search).get('desde')==='escaner'){iniciarPagoEscaneado()}else{cargarPedido()}">
@@ -40,7 +41,7 @@
       <p class="pedido-ayuda">Completa los datos que deseas incluir en la boleta.</p>
       <div class="pedido-campos">
         <div class="pedido-campo pedido-campo-completo pedido-campo-cliente"><label for="cliente">Nombre del cliente</label><input id="cliente" placeholder="Nombre completo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerenciasClientes"><div id="sugerenciasClientes" class="pedido-clientes-sugerencias" role="listbox" aria-label="Clientes registrados" hidden></div></div>
-        <div class="pedido-campo"><label for="dniCliente">Número de DNI</label><input id="dniCliente" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="8 dígitos" autocomplete="off" title="DNI de 8 dígitos"><small id="estadoBusquedaCliente" class="pedido-cliente-busqueda" role="status" aria-live="polite"></small></div>
+        <div class="pedido-campo pedido-campo-dni"><label for="dniCliente">Número de DNI</label><input id="dniCliente" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="8 dígitos" autocomplete="off" title="DNI de 8 dígitos"><small id="estadoBusquedaCliente" class="pedido-cliente-busqueda" role="status" aria-live="polite"></small></div>
         <div class="pedido-campo"><label for="telefonoCliente">Teléfono del cliente</label><input id="telefonoCliente" type="tel" inputmode="tel" maxlength="20" placeholder="999 999 999" autocomplete="tel"></div>
         <div class="pedido-campo pedido-campo-completo"><label for="direccionCliente">Dirección del cliente</label><input id="direccionCliente" type="text" maxlength="200" placeholder="Calle, número y referencia" autocomplete="street-address"></div>
       </div>
@@ -115,7 +116,7 @@
 <script src="inventario.js?v=56"></script>
 <script src="pago-escaneado.js?v=57"></script>
 <script src="boleta-supermercado.js?v=88"></script>
-<script src="clientes.js?v=4"></script>
+<script src="clientes.js?v=6"></script>
 <script src="fin-venta-carrito.js?v=50"></script>
 <script src="pos-profesional.js?v=54"></script>
 <script src="qr-pagos.js?v=6"></script>
