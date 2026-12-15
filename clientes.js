@@ -247,7 +247,7 @@
      completarCampo('cliente',cliente.nombre);
      if(cliente.telefono)completarCampo('telefonoCliente',cliente.telefono);
      if(cliente.direccion)completarCampo('direccionCliente',cliente.direccion);
-     mostrarEstado('Cliente encontrado. Sus datos se completaron automáticamente.');
+     mostrarEstado('Cliente encontrado.');
     }else if(!navigator.onLine){
      mostrarEstado('Sin conexión: no se pudo verificar si este DNI está registrado.');
     }else{
