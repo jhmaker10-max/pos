@@ -6918,3 +6918,16 @@ body.pagina-pedidos .pedido-clientes-sin-resultados{padding:12px 11px;font-size:
     line-height:1.2!important;
   }
 }
+
+
+/* POS móvil — evitar el zoom automático al editar datos en Generar pedido/boleta.
+   Safari amplía los campos cuyo texto es menor de 16px. Esta regla solo afecta
+   los campos de cliente y monto recibido de esta página; escritorio y otras
+   secciones permanecen sin cambios. */
+@media screen and (max-width:760px){
+  body.pos-pedido-v23 .pedido-formulario .pedido-campo input,
+  body.pos-pedido-v23 .pos-pro-vuelto input{
+    font-size:16px!important;
+    line-height:1.1!important;
+  }
+}
