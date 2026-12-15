@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "pos-profesional-2-v146";
+const CACHE_NAME = "pos-profesional-2-v147";
 
 const APP_FILES = [
   "./",
@@ -23,11 +23,13 @@ const APP_FILES = [
   "estilos.css?v=107",
   "estilos.css?v=108",
   "estilos.css?v=109",
+  "estilos.css?v=110",
   "mobile-input-zoom.js?v=1",
   "stock-alertas.js?v=88",
   "seguridad-pos-v25.js?v=69",
   "respaldo-pos-v25.js?v=56",
   "app.js?v=101",
+  "app.js?v=102",
   "app.js?v=90",
   "numeracion-nota-venta.js?v=3",
   "scanner.html",

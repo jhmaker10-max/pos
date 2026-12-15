@@ -7337,3 +7337,12 @@ body.pagina-pedidos .pedido-cliente-sugerencia-direccion{display:none;}
     max-height:190px!important;
   }
 }
+
+
+/* POS V11 — Las zonas transparentes de las imágenes de producto muestran
+   el color de fondo configurado para la tienda, no un blanco incrustado. */
+body.pos-pro-inicio #productosInicio > .producto img,
+body.pos-pro-admin #panelProductos #listaProductos > .producto img,
+body.pos-pro-admin #panelProductos > .tarjeta:first-child > #productoVista {
+  background-color: var(--fondo, #fff7fb) !important;
+}

@@ -221,17 +221,57 @@ productoInput.onchange=function(){
    const canvas=document.createElement("canvas");
    const max=450;
    const escala=Math.min(max/img.width,max/img.height,1);
-   canvas.width=Math.round(img.width*escala);
-   canvas.height=Math.round(img.height*escala);
-   const ctx=canvas.getContext("2d");
-   ctx.fillStyle="#ffffff";
-   ctx.fillRect(0,0,canvas.width,canvas.height);
+   canvas.width=Math.max(1,Math.round(img.width*escala));
+   canvas.height=Math.max(1,Math.round(img.height*escala));
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});
+   // No rellenar el lienzo: así se conserva el canal alfa de PNG y SVG.
+   ctx.clearRect(0,0,canvas.width,canvas.height);
    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   imagenProducto=canvas.toDataURL("image/jpeg",0.65);
-   productoVista.src=imagenProducto;
+
+   let tieneTransparencia=false;
+   try{
+    const pixeles=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    for(let i=3;i<pixeles.length;i+=4){
+     if(pixeles[i]<255){tieneTransparencia=true;break;}
+    }
+   }catch(error){
+    console.error("No se pudo comprobar la transparencia de la imagen:",error);
+    alert("No se pudo procesar la imagen. Intenta subirla nuevamente en PNG o JPG.");
+    return;
+   }
+
+   if(tieneTransparencia){
+    // PNG conserva la transparencia. Reducirlo solo si hace falta para
+    // mantenerse dentro del límite seguro del documento de Firestore.
+    let lienzo=canvas;
+    let png=lienzo.toDataURL("image/png");
+    while(png.length>850000 && Math.max(lienzo.width,lienzo.height)>240){
+     const reducido=document.createElement("canvas");
+     reducido.width=Math.max(1,Math.round(lienzo.width*0.85));
+     reducido.height=Math.max(1,Math.round(lienzo.height*0.85));
+     const ctxReducido=reducido.getContext("2d");
+     ctxReducido.clearRect(0,0,reducido.width,reducido.height);
+     ctxReducido.drawImage(lienzo,0,0,reducido.width,reducido.height);
+     lienzo=reducido;
+     png=lienzo.toDataURL("image/png");
+    }
+    if(png.length>850000){
+     alert("La imagen transparente es demasiado pesada. Usa una imagen más sencilla o reduce sus dimensiones antes de subirla.");
+     return;
+    }
+    imagenProducto=png;
+   }else{
+    // Las fotografías opacas continúan optimizándose como JPG.
+    imagenProducto=canvas.toDataURL("image/jpeg",0.65);
+   }
+
+   const vista=document.getElementById("productoVista");
+   if(vista) vista.src=imagenProducto;
   };
+  img.onerror=function(){alert("No se pudo abrir la imagen seleccionada. Prueba con un archivo PNG o JPG válido.");};
   img.src=e.target.result;
  };
+ lector.onerror=function(){alert("No se pudo leer el archivo seleccionado.");};
  lector.readAsDataURL(archivo);
 };
 }
