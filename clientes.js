@@ -398,7 +398,8 @@
    }else{
     lista.innerHTML=coincidencias.map((cliente,i)=>{
      const detalles=[cliente.dni?'DNI: '+cliente.dni:'',cliente.telefono?'Tel.: '+cliente.telefono:''].filter(Boolean).join(' · ');
-     return `<button type="button" class="pedido-cliente-sugerencia" role="option" aria-selected="false" id="sugerenciaCliente${i}" data-cliente-sugerencia="${i}"><span class="pedido-cliente-sugerencia-texto"><strong>${escapar(cliente.nombre||'Cliente')}</strong><small>${escapar(detalles||'Datos registrados')}</small></span><span class="pedido-cliente-sugerencia-accion">Seleccionar</span></button>`;
+     const direccion=String(cliente.direccion||'').trim();
+     return `<button type="button" class="pedido-cliente-sugerencia" role="option" aria-selected="false" id="sugerenciaCliente${i}" data-cliente-sugerencia="${i}"><span class="pedido-cliente-sugerencia-texto"><strong>${escapar(cliente.nombre||'Cliente')}</strong><small>${escapar(detalles||'Datos registrados')}</small>${direccion?`<small class="pedido-cliente-sugerencia-direccion">Dirección: ${escapar(direccion)}</small>`:''}</span><span class="pedido-cliente-sugerencia-accion">Seleccionar</span></button>`;
     }).join('');
    }
    lista.hidden=false;

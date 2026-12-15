@@ -2,7 +2,15 @@
 <html lang="es">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="estilos.css?v=103">
+<script>
+  // En una entrada nueva, iniciar arriba para que el resumen de productos no
+  // quede fuera de vista por una posición de desplazamiento restaurada.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('pageshow', function(event) {
+    if (!event.persisted) requestAnimationFrame(function() { window.scrollTo(0, 0); });
+  });
+</script>
+<link rel="stylesheet" href="estilos.css?v=109">
 <script src="tema.js?v=67" defer></script>
 <script src="mobile-input-zoom.js?v=1" defer></script>
 </head>
@@ -116,8 +124,8 @@
 <script src="inventario.js?v=56"></script>
 <script src="pago-escaneado.js?v=57"></script>
 <script src="boleta-supermercado.js?v=88"></script>
-<script src="clientes.js?v=6"></script>
-<script src="fin-venta-carrito.js?v=50"></script>
+<script src="clientes.js?v=7"></script>
+<script src="fin-venta-carrito.js?v=52"></script>
 <script src="pos-profesional.js?v=54"></script>
 <script src="qr-pagos.js?v=6"></script>
 <script>
